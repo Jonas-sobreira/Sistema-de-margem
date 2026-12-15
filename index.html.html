@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM TaFácil Consignados — Gestoras de Margem & Convênios</title>
+<style>
+  :root {
+    --orange: #E85418;
+    --orange-dark: #C4430E;
+    --orange-soft: #FFF3EE;
+    --purple: #8B325D;
+    --purple-dark: #5C1E3C;
+    --purple-soft: #F7ECF2;
+    --bg: #FDF7F4;
+    --card-bg: #FFFFFF;
+    --text-main: #2A121E;
+    --text-muted: #6E5461;
+    --border: #EED8CE;
+    --green-bg: #DCFCE7;
+    --green-text: #166534;
+    --red-bg: #FEE2E2;
+    --red-text: #991B1B;
+    --amber-bg: #FEF3C7;
+    --amber-text: #92400E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text-main); display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 276px;
+    background: var(--purple-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    z-index: 30;
+    box-shadow: 4px 0 18px rgba(92, 30, 60, 0.14);
+  }
+
+  .brand-banner {
+    background: var(--orange);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 3px solid var(--purple);
+  }
+
+  .brand-banner img {
+    width: 100%;
+    max-width: 215px;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+  }
+
+  .brand-subtitle {
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(92, 30, 60, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .nav {
+    padding: 14px 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: #F5E6EE;
+    padding: 10px 13px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: all .15s;
+  }
+
+  .nav-btn:hover { background: rgba(232, 84, 24, 0.22); color: #fff; }
+  .nav-btn.active { background: var(--orange); color: #fff; }
+
+  .sidebar-stats {
+    padding: 14px 16px;
+    margin: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+
+  .stat-row { display: flex; justify-content: space-between; margin-bottom: 7px; color: #F5E6EE; }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-val { font-weight: 700; color: #FFB899; }
+
+  /* Main */
+  .main { margin-left: 276px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .topbar {
+    background: #fff;
+    border-bottom: 2px solid var(--orange);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(232, 84, 24, 0.06);
+  }
+
+  .search-box { position: relative; flex: 1; min-width: 240px; max-width: 460px; }
+  .search-box input {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text-main);
+  }
+  .search-box input:focus { border-color: var(--orange); background: #fff; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--purple); }
+
+  .filters { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .filter-btn {
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+  .btn-primary {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary:hover { background: var(--orange-dark); }
+
+  .content { padding: 22px 24px; }
+
+  /* Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+    gap: 20px;
+  }
+
+  .gestora-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 3px 12px rgba(92, 30, 60, 0.05);
+  }
+
+  .gestora-header {
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .gestora-name { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+  .gestora-meta { font-size: 11.5px; margin-top: 4px; opacity: 0.95; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .gestora-meta a { color: #FFF3EE; text-decoration: underline; font-weight: 600; word-break: break-all; }
+
+  .gestora-count-badge {
+    background: var(--purple-dark);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .gestora-obs {
+    background: var(--purple-soft);
+    color: var(--purple-dark);
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .convenios-container {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 540px;
+    overflow-y: auto;
+  }
+
+  /* Mini-card per convenio inside gestora card */
+  .conv-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--purple);
+    border-radius: 10px;
+    background: var(--orange-soft);
+    padding: 11px 13px;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .conv-card:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(139, 50, 93, 0.08); }
+  .conv-card.inativo { background: #FFF8F8; border-left-color: #DC2626; opacity: 0.9; }
+
+  .conv-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .conv-title { font-size: 13.5px; font-weight: 800; color: var(--purple-dark); }
+  .conv-sub { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+
+  .status-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .status-ATIVO { background: var(--green-bg); color: var(--green-text); }
+  .status-INATIVO { background: var(--red-bg); color: var(--red-text); }
+  .status-OUTRO { background: var(--amber-bg); color: var(--amber-text); }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+
+  .spec-item { display: flex; flex-direction: column; gap: 1px; }
+  .spec-label { font-size: 10px; font-weight: 700; color: var(--purple); text-transform: uppercase; }
+  .spec-val { font-weight: 700; color: var(--text-main); }
+  .val-ok { color: #166534; }
+  .val-no { color: #991B1B; }
+  .val-imp { color: #92400E; }
+
+  .conv-footer {
+    margin-top: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .conv-actions { display: flex; gap: 6px; }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--purple-dark);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn:hover { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .mini-btn.del:hover { background: #DC2626; color: #fff; border-color: #DC2626; }
+
+  /* Add Convenio Form */
+  .add-conv-box {
+    padding: 11px 16px;
+    background: #FFF9F6;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .add-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .add-row input, .add-row select {
+    padding: 6px 9px;
+    border: 1px solid #E2C6B8;
+    border-radius: 6px;
+    font-size: 11.5px;
+    background: #fff;
+    color: var(--text-main);
+  }
+  .btn-add {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-add:hover { background: var(--purple-dark); }
+
+  /* Table View */
+  .table-wrap {
+    background: #fff;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    background: var(--purple);
+    color: #fff;
+    padding: 11px 12px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:nth-child(even) td { background: var(--orange-soft); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(42, 18, 30, 0.55);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 460px; padding: 22px;
+    border: 2px solid var(--orange);
+  }
+  .modal h2 { font-size: 17px; color: var(--purple-dark); margin-bottom: 14px; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+  .form-group input, .form-group select {
+    width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .btn-sec {
+    background: var(--purple-soft); color: var(--purple-dark); border: none;
+    padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .sidebar { position: static; width: 100%; }
+    .main { margin-left: 0; }
+    body { flex-direction: column; }
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .edit-form { background:#fff; border:1px dashed var(--orange); border-radius:10px; padding:10px; margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .edit-form label { font-size:10px; font-weight:700; color:var(--purple-dark); text-transform:uppercase; display:flex; flex-direction:column; gap:3px; }
+  .edit-form input, .edit-form select { padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; background:#fff; color:var(--text-main); text-transform:none; font-weight:400; }
+  .edit-form .full { grid-column:1 / -1; }
+  .edit-form .edit-actions { grid-column:1 / -1; display:flex; gap:8px; justify-content:flex-end; }
+  .btn-save { background:var(--purple); color:#fff; border:0; border-radius:6px; padding:7px 14px; font-weight:700; cursor:pointer; }
+  .btn-cancel { background:#fff; color:var(--purple-dark); border:1px solid var(--border); border-radius:6px; padding:7px 14px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand-banner">
+    <img src="data:image/png;base64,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" alt="TaFácil Consignados">
+    <span class="brand-subtitle">CRM Gestoras & Convênios</span>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-cards" onclick="setView('cards')">🗂️ Quadro de Gestoras</button>
+    <button class="nav-btn" id="nav-table" onclick="setView('table')">📊 Tabela Geral de Regras</button>
+    <button class="nav-btn" onclick="openModal()">➕ Nova Gestora</button>
+    <button class="nav-btn" onclick="exportCSV()">📥 Exportar CSV</button>
+    <button class="nav-btn" onclick="resetData()">🔄 Restaurar Dados Originais</button>
+  </nav>
+
+  <div class="sidebar-stats">
+    <div class="stat-row"><span>Gestoras:</span><span class="stat-val" id="stat-gestoras">0</span></div>
+    <div class="stat-row"><span>Total de Convênios:</span><span class="stat-val" id="stat-total">0</span></div>
+    <div class="stat-row"><span>Convênios Ativos:</span><span class="stat-val" id="stat-ativos">0</span></div>
+    <div class="stat-row"><span>Convênios Inativos:</span><span class="stat-val" id="stat-inativos">0</span></div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="search-box">
+      <span class="search-icon">🔎</span>
+      <input type="text" id="searchInput" placeholder="Buscar gestora, convênio, contrato ou refin..." oninput="render()">
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="TODOS" onclick="setFilter('TODOS', this)">Todos</button>
+      <button class="filter-btn" data-filter="ATIVO" onclick="setFilter('ATIVO', this)">Ativos</button>
+      <button class="filter-btn" data-filter="INATIVO" onclick="setFilter('INATIVO', this)">Inativos</button>
+      <button class="btn-primary" onclick="openModal()">+ Nova Gestora</button>
+    </div>
+  </header>
+
+  <section class="content">
+    <div id="view-cards" class="grid"></div>
+    <div id="view-table" class="table-wrap" style="display:none;"></div>
+  </section>
+</main>
+
+<!-- Modal Nova Gestora -->
+<div class="modal-backdrop" id="modalGestora">
+  <div class="modal">
+    <h2>Cadastrar Nova Gestora de Margem</h2>
+    <div class="form-group">
+      <label>Nome da Gestora *</label>
+      <input type="text" id="newGestoraNome" placeholder="Ex: ConsigFácil, Fasitec Sicon...">
+    </div>
+    <div class="form-group">
+      <label>Link do Portal</label>
+      <input type="url" id="newGestoraUrl" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>Observação / Regra de Consulta</label>
+      <input type="text" id="newGestoraObs" placeholder="Ex: Necessário CPF e matrícula">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveGestora()">Salvar Gestora</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "tafacil_crm_gestoras_v3";
+const INITIAL_DATA = [{"nome": "ConsigFácil", "link": "https://www.faciltecnologia.com.br/consigfacil/santaritapb/", "obs": "Necessário CPF e matrícula para simular", "convenios": [{"nome": "Santa Rita", "convenio_oficial": "MUNICIPIO DE SANTA RITA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "2 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "2 rubricas (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/santaritapb/", "obs": "Utiliza 100% da margem para emprestimo"}, {"nome": "Nova Cruz", "convenio_oficial": "MUNICIPIO DE NOVA CRUZ", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://faciltecnologia.com.br/consigfacil/novacruz/index.php", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Maranhão", "convenio_oficial": "MARANHÃO", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://www.faciltecnologia.com.br/consigfacil/maranhao/index.php", "obs": "SUSPENSO"}, {"nome": "Piauí", "convenio_oficial": "PIAUI", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "1 por servidor", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://consigfacil.sead.pi.gov.br/index.php", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Ceará Mirim", "convenio_oficial": "CEARÁ", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://ceara.safeconsig.com.br/safe/login", "obs": "Necessário CPF e matrícula + 1 para simular"}, {"nome": "Goianinha", "convenio_oficial": "MUNICIPIO DE GOIANINHA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/goianinha/", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Ingá", "convenio_oficial": "MUNICIPIO DE INGA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "1 por matrícula (dividido)", "cartao_beneficio": "Sim", "qtd_cb": "1 por matrícula (dividido)", "refin_emp": "Não", "refin_cb": "Não", "link": "https://consigfacil.sead.pi.gov.br/index.php", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Paulista", "convenio_oficial": "MUNICIPIO DE PAULISTA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 contrato", "cartao_beneficio": "Sim", "qtd_cb": "2 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/paulista/index.php", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Tutoia", "convenio_oficial": "MUNICIPIO DE TUTOIA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/tutoia/index.php?Erro=Sess%E3o%20expirada", "obs": "98% da margem"}, {"nome": "Mossoró", "convenio_oficial": "SECRETARIA MUNICIPAL DE GESTAO E DESENVOLVIMENTO DE PESSOAS - MOSSORO", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 contrato", "cartao_beneficio": "Sim", "qtd_cb": "2 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/mossoro", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Mossoró Previ", "convenio_oficial": "Mossoró Previ", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Coaraci", "convenio_oficial": "MUNICIPIO DE COARACI - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "3 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "3 rubricas (1/rubrica)", "refin_emp": "Não", "refin_cb": "Não", "link": "https://www.faciltecnologia.com.br/consigfacil/coaraci", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Serra Talhada - PE", "convenio_oficial": "MUNICIPIO DE SERRA TALHADA - PE", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "", "obs": "Necessário CPF e matrícula"}, {"nome": "Exu", "convenio_oficial": "EXU", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "1 por rubrica", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/exu/index", "obs": "Necessário CPF e matrícula"}, {"nome": "ALECE", "convenio_oficial": "ALECE", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Mombaça", "convenio_oficial": "MUNICIPIO DE MOMBAÇA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/mombaca/index.php?Erro=Sess%E3o%20expirada", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Acajutiba", "convenio_oficial": "PREFEITURA MUNICIPAL DE ACAJUTIBA - BA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "2 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "2 rubricas (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://faciltecnologia.com.br/consigfacil/acajutibaba", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "MUNICIPIO DE CEARA-MIRIM", "convenio_oficial": "MUNICIPIO DE CEARA-MIRIM", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/cearamirim/index.php", "obs": ""}, {"nome": "MUNICIPIO DE JUCURUTU", "convenio_oficial": "MUNICIPIO DE JUCURUTU", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/jucurutu/index.php", "obs": ""}, {"nome": "LONDRINA - PR", "convenio_oficial": "LONDRINA - PR", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://consigfacil.londrina.pr.gov.br/", "obs": ""}, {"nome": "MACAPAPREV", "convenio_oficial": "MACAPAPREV", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://faciltecnologia.com.br/consigfacil/macapa/", "obs": "SUSPENSO"}, {"nome": "MUNICIPIO DE SANTO ANTONIO DE POSSE - SP", "convenio_oficial": "MUNICIPIO DE SANTO ANTONIO DE POSSE - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/santoantoniodepossesp/controlador.php?pagina=pagina_consignatario.php", "obs": ""}]}, {"nome": "Fasitec Sicon", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP", "convenios": [{"nome": "Macaíba", "convenio_oficial": "INSTITUTO DE PREVIDENCIA DOS SERVIDORES DE MACAIBA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Quinjigue", "convenio_oficial": "Quinjigue", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Uauá", "convenio_oficial": "MUNICIPIO DE UAUA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Não", "refin_cb": "Não", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "SUSPENSO"}, {"nome": "Serra Dourada", "convenio_oficial": "PREFEITURA MUNICIPAL DE SERRA DOURADA - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Água Fria", "convenio_oficial": "PREFEITURA DE AGUA FRIA - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Alagoinhas", "convenio_oficial": "PREFEITURA DO MUNICIPIO DE ALAGOINHAS - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Serrinha", "convenio_oficial": "SERRINHA - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Não", "refin_cb": "Não", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "SUSPENSO"}, {"nome": "Nossa Senhora do Socorro", "convenio_oficial": "MUNICÍPIO DE NOSSA SENHORA DO SOCORRO - SE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "98% da margem"}, {"nome": "Paratinga", "convenio_oficial": "MUNICÍPIO DE PARATINGA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Não", "refin_cb": "Não", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "98% da margem"}, {"nome": "Araras", "convenio_oficial": "MUNICIPIO DE ARARAS - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/", "obs": "98% da margem"}, {"nome": "Ponto Novo", "convenio_oficial": "PREFEITURA MUNICIPAL DE PONTO NOVO - BA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Sertânia", "convenio_oficial": "PREFEITURA MUNICIPAL DE SERTANIA - PE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 contrato", "cartao_beneficio": "Sim", "qtd_cb": "1 contrato", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Santana", "convenio_oficial": "MUNICIPIO DE SANTANA - BA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Viçosa", "convenio_oficial": "MUNICIPIO DE VIÇOSA - AL", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "3 contratos", "cartao_beneficio": "Sim", "qtd_cb": "3 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Maragogipe", "convenio_oficial": "MUNICIPIO DE MARAGOGIPE - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sicon.grupofasitec.com.br/", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "PREF MUNICIPAL DE QUIJINGUE - BA", "convenio_oficial": "PREF MUNICIPAL DE QUIJINGUE - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "1 por matrícula (dividido)", "cartao_beneficio": "Sim", "qtd_cb": "1 por matrícula (dividido)", "refin_emp": "Não", "refin_cb": "Não", "link": "https://sicon.grupofasitec.com.br/Login.aspx", "obs": "SUSPENSO"}]}, {"nome": "E-Consig", "link": "https://consigfacil.londrina.pr.gov.br/", "obs": "Necessário CPF e matrícula para simular", "convenios": [{"nome": "Londrina", "convenio_oficial": "LONDRINA - PR", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://consigfacil.londrina.pr.gov.br/", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Bom Jesus da Lapa", "convenio_oficial": "BOM JESUS DA LAPA - BA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/bomjesusdalapa", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Aracruz", "convenio_oficial": "MUNICIPIO DE ARACRUZ", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "5 contratos por rubrica", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/aracruz/", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "Padre Bernardo", "convenio_oficial": "MUNICIPIO DE PADRE BERNARDO", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "5 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "5 rubricas (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/padrebernardo", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "IPASMA", "convenio_oficial": "IPASMA - INSTITUTO DE PREVIDENCIA E ASSISTENCIA DOS SERVIDORES DO MUNICIPIO DE ARACRUZ", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 por matrícula (dividido)", "cartao_beneficio": "Sim", "qtd_cb": "1 por matrícula (dividido)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/ipasma", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "Bom Jardim", "convenio_oficial": "PREFEITURA MUNICIPAL DE BOM JARDIM - MA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "11 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "10 rubricas (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/bomjardim/v3/autenticarUsuario#no-back", "obs": "Necessário CPF e matrícula"}, {"nome": "Bom Jardim Prev", "convenio_oficial": "PREFEITURA MUNICIPAL DE BOM JARDIM - MA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "11 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "10 rubricas (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/bomjardim/v3/autenticarUsuario#no-back", "obs": "Necessário CPF e matrícula"}, {"nome": "Camaragibe", "convenio_oficial": "Camaragibe", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "Bela Cruz", "convenio_oficial": "PREFEITURA DE BELA CRUZ - CE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/belacruz/v3/autenticarUsuario?t=20261026165721#no-back", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "TRT10", "convenio_oficial": "TRT10", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "Embu das Artes", "convenio_oficial": "PREFEITURA MUNICIPAL DE EMBU DAS ARTES - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/embudasartes/v3/carregarPrincipal", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "ASSEMBLEIA LEGISLATIVA DO ESTADO DO CEARÁ", "convenio_oficial": "ASSEMBLEIA LEGISLATIVA DO ESTADO DO CEARÁ", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 contrato", "cartao_beneficio": "Sim", "qtd_cb": "5 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/aracruz/", "obs": ""}, {"nome": "MUNICIPIO DE BRAGANÇA PAULISTA - SP", "convenio_oficial": "MUNICIPIO DE BRAGANÇA PAULISTA - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "1 consignação", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/bragancapaulista/v3/autenticarUsuario?t=20260526091110#no-back", "obs": ""}, {"nome": "MUNICIPIO DE NOVA LIMA", "convenio_oficial": "MUNICIPIO DE NOVA LIMA", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "4 rubricas (1/rubrica)", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/novalima", "obs": ""}, {"nome": "PREFEITURA DO MUNICÍPIO DE PIRACICABA", "convenio_oficial": "PREFEITURA DO MUNICÍPIO DE PIRACICABA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Não opera", "qtd_cb": "Não opera", "refin_emp": "Possível", "refin_cb": "N/A", "link": "https://econsig.londrina.pr.gov.br/londrina/v3/autenticarUsuario?t=20260814111751#no-back", "obs": ""}]}, {"nome": "ConsigNet", "link": "https://consignet.app-csg.com.br/auth/login", "obs": "Necessário somente CPF", "convenios": [{"nome": "Maringá", "convenio_oficial": "MUNICIPIO DE MARINGA", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://consignet.app-csg.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "Campo Largo", "convenio_oficial": "MUNICIPIO DE CAMPO LARGO", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://consignet.app-csg.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "Davinópolis", "convenio_oficial": "MUNICIPIO DE DAVINOPOLIS", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "1 contrato", "cartao_beneficio": "Sim", "qtd_cb": "1 contrato", "refin_emp": "Não", "refin_cb": "Não", "link": "https://www.www1.consignet.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "Bauru", "convenio_oficial": "MUNICIPIO DE BAURU - SP", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Não", "refin_cb": "Não", "link": "https://consignet.app-csg.com.br/auth/login", "obs": "0.98"}, {"nome": "Amaragi", "convenio_oficial": "Amaragi", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário somente CPF"}, {"nome": "Cidade Ocidental", "convenio_oficial": "PREFEITURA MUNICIPAL DE CIDADE OCIDENTAL - GO", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://consignet.app-csg.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "Jucurutu", "convenio_oficial": "MUNICIPIO DE JUCURUTU", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.faciltecnologia.com.br/consigfacil/jucurutu/index.php", "obs": "Necessário somente CPF"}, {"nome": "Feira Nova", "convenio_oficial": "PREFEITURA MUNICIPAL DE FEIRA NOVA - PE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "2 por matrícula", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.www1.consignet.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "São Lourenço do Sul", "convenio_oficial": "MUNICÍPIO DE SÃO LOURENÇO DO SUL - RS", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.www1.consignet.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "Arapongas", "convenio_oficial": "MUNICÍPIO DE ARAPONGAS - PR", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 rubrica (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "1 rubrica (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.www1.consignet.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "Amaraji", "convenio_oficial": "PREFEITURA MUNICIPAL DE AMARAJI-PE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.www1.consignet.com.br/auth/login", "obs": "Necessário somente CPF"}, {"nome": "MUNICIPIO DE JACAREZINHO", "convenio_oficial": "MUNICIPIO DE JACAREZINHO", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "5 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "4 rubricas (1/rubrica)", "refin_emp": "Não", "refin_cb": "Não", "link": "https://www.www1.consignet.com.br/auth/login", "obs": "98% da margem"}]}, {"nome": "SafeConsig", "link": "https://ceara.safeconsig.com.br/safe/login", "obs": "Necessário somente CPF", "convenios": [{"nome": "Tuntum", "convenio_oficial": "TUNTUM - MA", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Não", "link": "", "obs": "SUSPENSO"}, {"nome": "Ceará", "convenio_oficial": "CEARÁ", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://ceara.safeconsig.com.br/safe/login", "obs": "Necessário somente CPF"}, {"nome": "Lajinha", "convenio_oficial": "MUNICIPIO DE LAJINHA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "3 contratos", "cartao_beneficio": "Sim", "qtd_cb": "3 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://lajinha.safeconsig.com.br/safe/login", "obs": "Necessário somente CPF"}, {"nome": "Guanambi", "convenio_oficial": "MUNICIPIO DE GUANAMBI", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://guanambi.safeconsig.com.br/safe/pages/inicio/", "obs": "Necessário CPF para simular"}, {"nome": "Maranguape", "convenio_oficial": "MUNICIPIO DE MARANGUAPE - CE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "3 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "3 rubricas (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://maranguape.safeconsig.com.br/safe/pages/inicio/", "obs": "Necessário CPF ou matrícula"}, {"nome": "Itapipoca", "convenio_oficial": "PREFEITURA MUNICIPAL DE ITAPIPOCA - CE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://itapipoca.safeconsig.com.br/safe", "obs": "Necessário CPF e matrícula"}, {"nome": "Santo Antônio do Descoberto", "convenio_oficial": "PREFEITURA DE SANTO ANTONIO DO DESCOBERTO - GO", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "2 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "2 rubricas (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://santoantoniododescoberto.safeconsig.com.br/safe/login", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "Quixeramobim", "convenio_oficial": "PREFEITURA MUNICIPAL DE QUIXERAMOBIM", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://quixeramobim.safeconsig.com.br/safe/login", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "MUNICIPIO DE CANINDE", "convenio_oficial": "MUNICIPIO DE CANINDE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 contrato", "cartao_beneficio": "Sim", "qtd_cb": "1 contrato", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://caninde.safeconsig.com.br/safe/login", "obs": ""}, {"nome": "Canindé", "convenio_oficial": "MUNICIPIO DE CANINDE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 contrato", "cartao_beneficio": "Sim", "qtd_cb": "1 contrato", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://caninde.safeconsig.com.br/safe/login", "obs": "Necessário somente CPF"}]}, {"nome": "ConsigX", "link": "https://saec.consiglog.com.br/Login.aspx", "obs": "Necessário somente CPF", "convenios": [{"nome": "Araguaína", "convenio_oficial": "MUNICIPIO DE ARAGUAINA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "4 contratos", "cartao_beneficio": "Sim", "qtd_cb": "1 contrato", "refin_emp": "Não", "refin_cb": "Não", "link": "https://saec.consiglog.com.br/Login.aspx", "obs": "Necessário somente CPF"}, {"nome": "Itabuna", "convenio_oficial": "MUNICIPIO DE ITABUNA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "2 contratos", "cartao_beneficio": "Sim", "qtd_cb": "3 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://saec.consigx.com.br/", "obs": "Necessário somente CPF"}, {"nome": "Aurelino Leal", "convenio_oficial": "MUNICIPIO DE AURELINO LEAL", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 por rubrica", "cartao_beneficio": "Sim", "qtd_cb": "1 por rubrica", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://saec.consigx.com.br/", "obs": "Utiliza 70% da margem disponivel"}, {"nome": "Ribeira do Pombal", "convenio_oficial": "RIBEIRA DO POMBAL PREFEITURA GABINETE DO PREFEITO", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Não", "refin_cb": "Não", "link": "https://saec.consiglog.com.br/Login.aspx", "obs": "Necessário somente CPF"}, {"nome": "Curaça", "convenio_oficial": "MUNICIPIO DE CURACA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "1 rubrica (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "1 rubrica (1/rubrica)", "refin_emp": "Não", "refin_cb": "Não", "link": "https://saec.consiglog.com.br/Login.aspx", "obs": "98% da margem"}, {"nome": "Mairiporã", "convenio_oficial": "MUNICIPIO DE MAIRIPORA - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 rubrica (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "1 rubrica (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://saec.consigx.com.br/Inicial/Inicial.aspx", "obs": "Necessário somente CPF"}, {"nome": "Taboão da Serra", "convenio_oficial": "PREFEITURA DO MUNICÍPIO DE TABOÃO DA SERRA - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 rubrica (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "1 rubrica (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.neoconsig.com.br/site", "obs": "Necessário somente CPF"}]}, {"nome": "OUTRAS / SEM GESTORA", "link": "", "obs": "", "convenios": [{"nome": "MUNICIPIO DE BONFIM", "convenio_oficial": "MUNICIPIO DE BONFIM", "status": "ATIVO", "emprestimo": "Em implantação", "qtd_emp": "Em implantação", "cartao_beneficio": "Em implantação", "qtd_cb": "Em implantação", "refin_emp": "Em implantação", "refin_cb": "Em implantação", "link": "", "obs": ""}, {"nome": "MUNICIPIO DE SAO JOAO DE MERITI - RJ", "convenio_oficial": "MUNICIPIO DE SAO JOAO DE MERITI - RJ", "status": "ATIVO", "emprestimo": "Em implantação", "qtd_emp": "Em implantação", "cartao_beneficio": "Em implantação", "qtd_cb": "Em implantação", "refin_emp": "Em implantação", "refin_cb": "Em implantação", "link": "", "obs": ""}, {"nome": "MUNICIPIO DE TRES RIOS - RJ", "convenio_oficial": "MUNICIPIO DE TRES RIOS - RJ", "status": "ATIVO", "emprestimo": "Em implantação", "qtd_emp": "Em implantação", "cartao_beneficio": "Em implantação", "qtd_cb": "Em implantação", "refin_emp": "Em implantação", "refin_cb": "Em implantação", "link": "", "obs": ""}, {"nome": "PORTO VELHO", "convenio_oficial": "PORTO VELHO", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Possível", "link": "", "obs": ""}, {"nome": "MUNICIPIO DE CRUZ DAS ALMAS - BA", "convenio_oficial": "MUNICIPIO DE CRUZ DAS ALMAS - BA", "status": "ATIVO", "emprestimo": "Em implantação", "qtd_emp": "Em implantação", "cartao_beneficio": "Em implantação", "qtd_cb": "Em implantação", "refin_emp": "Em implantação", "refin_cb": "Em implantação", "link": "", "obs": ""}, {"nome": "MUNICIPIO DE JOINVILLE", "convenio_oficial": "MUNICIPIO DE JOINVILLE", "status": "ATIVO", "emprestimo": "Em implantação", "qtd_emp": "Em implantação", "cartao_beneficio": "Em implantação", "qtd_cb": "Em implantação", "refin_emp": "Em implantação", "refin_cb": "Em implantação", "link": "", "obs": ""}, {"nome": "MUNICIPIO DE SAO JOSE DO RIO PARDO", "convenio_oficial": "MUNICIPIO DE SAO JOSE DO RIO PARDO", "status": "OUTRO", "emprestimo": "Em implantação", "qtd_emp": "Em implantação", "cartao_beneficio": "Em implantação", "qtd_cb": "Em implantação", "refin_emp": "Em implantação", "refin_cb": "Em implantação", "link": "", "obs": ""}]}, {"nome": "Consigup", "link": "https://sistema.consigup.com.br/Login.aspx", "obs": "Necessário CPF e matrícula para simular", "convenios": [{"nome": "Ibirataia", "convenio_oficial": "MUNICIPIO DE IBIRATAIA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sistema.consigup.com.br/Login.aspx", "obs": "SUSPENSO / CAPAG D"}, {"nome": "Ibirapitanga", "convenio_oficial": "PREFEITURA DE IBIRAPITANGA - BA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sistema.consigup.com.br/Login.aspx", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Queimadas", "convenio_oficial": "MUNICIPIO DE QUEIMADAS - BA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sistema.consigup.com.br/Login.aspx", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Muaná", "convenio_oficial": "MUNICIPIO DE MUANA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sistema.consigup.com.br/Login.aspx", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "MUNICIPIO DE SANHARO", "convenio_oficial": "MUNICIPIO DE SANHARO", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Não", "refin_cb": "Não", "link": "https://sistema.consigup.com.br/Login.aspx", "obs": "98% da margem"}]}, {"nome": "NeoConsig", "link": "https://www.neoconsig.com.br/site", "obs": "Necessário CPF , código de averbação", "convenios": [{"nome": "Hortolandia", "convenio_oficial": "MUNICIPIO DE HORTOLANDIA", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://www.neoconsig.com.br/site", "obs": "Necessário CPF , código de averbação"}, {"nome": "Valparaiso", "convenio_oficial": "MUNICIPIO DE VALPARAISO DE GOIAS", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "3 contratos", "cartao_beneficio": "Sim", "qtd_cb": "3 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.neoconsig.com.br/site", "obs": "Necessário CPF , código de averbação"}, {"nome": "Jacarezinho", "convenio_oficial": "MUNICIPIO DE JACAREZINHO", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "5 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "4 rubricas (1/rubrica)", "refin_emp": "Não", "refin_cb": "Não", "link": "https://www.www1.consignet.com.br/auth/login", "obs": "98% da margem"}, {"nome": "GÓIAS", "convenio_oficial": "GÓIAS", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "1 por rubrica", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://www.neoconsig.com.br/neoconsig/login", "obs": ""}, {"nome": "PREFEITURA DO MUNICÍPIO DE TABOÃO DA SERRA - SP", "convenio_oficial": "PREFEITURA DO MUNICÍPIO DE TABOÃO DA SERRA - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 rubrica (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "1 rubrica (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.neoconsig.com.br/site", "obs": ""}]}, {"nome": "Digital Consig", "link": "https://sistema.digitalconsig.com.br/Margem/ConsultaMargem.aspx", "obs": "Necessário somente CPF, autorização de margem no APP", "convenios": [{"nome": "Várzea Grande", "convenio_oficial": "VÁRZEA GRANDE", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "2 contratos", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://sistema.digitalconsig.com.br/Margem/ConsultaMargem.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Jaguaruana", "convenio_oficial": "MUNICIPIO DE JAGUARUANA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sistema.digitalconsig.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Alto Taquari", "convenio_oficial": "MUNICIPIO DE ALTO TAQUARI", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "1 por matrícula", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://sistema.digitalconsig.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}, {"nome": "Ubajara", "convenio_oficial": "PREFEITURA MUNICIPAL DE UBAJARA - CE", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "1 rubrica (1/rubrica)", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://sistema.digitalconsig.com.br/Login.aspx", "obs": "Necessário somente CPF, autorização de margem no APP"}]}, {"nome": "EasyConsig", "link": "https://chapeco.easyconsig.com.br/SGConsignataria/ConsigAcessoUsuarioLogar.aspx", "obs": "Necessário CPF ou matrícula para simular", "convenios": [{"nome": "Chapecó - SC", "convenio_oficial": "MUNICÍPIO DE CHAPECO - SC", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "3 contratos", "cartao_beneficio": "Sim", "qtd_cb": "1 contrato", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://chapeco.easyconsig.com.br/SGConsignataria/ConsigAcessoUsuarioLogar.aspx", "obs": "98% da margem"}, {"nome": "Nova Lima", "convenio_oficial": "MUNICIPIO DE NOVA LIMA", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "4 rubricas (1/rubrica)", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/novalima", "obs": "Necessário CPF e matrícula para simular"}, {"nome": "Bragança", "convenio_oficial": "MUNICIPIO DE BRAGANÇA PAULISTA - SP", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "1 consignação", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://portal.econsig.com.br/bragancapaulista/v3/autenticarUsuario?t=20260526091110#no-back", "obs": "Necessário CPF e matrícula"}, {"nome": "Tamboril", "convenio_oficial": "PREF. MUNICIPAL DE TAMBORIL/CE", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "3 rubricas (1/rubrica)", "cartao_beneficio": "Sim", "qtd_cb": "1 rubrica (1/rubrica)", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://tamboril.easyconsig.com.br/", "obs": "Necessário CPF para simular"}]}, {"nome": "InfoConsig", "link": "https://www.infoconsig.net.br/v2/#/", "obs": "Necessário número de referência do cartão ServFácil", "convenios": [{"nome": "Barra Mansa", "convenio_oficial": "BARRA MANSA - PREV RJ", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "1 por matrícula", "refin_emp": "Não", "refin_cb": "Não", "link": "https://www.infoconsig.net.br/v2/#/", "obs": "Necessário número de referência do cartão ServFácil"}, {"nome": "Águas Lindas", "convenio_oficial": "MUNICIPIO DE AGUAS LINDAS DE GOIAS - GO", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "1 por rubrica", "cartao_beneficio": "Sim", "qtd_cb": "1 por rubrica", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.infoconsig.net.br/login", "obs": "Necessário número de referência do cartão ServFácil"}, {"nome": "Mariana", "convenio_oficial": "MUNICIPIO DE MARIANA - MG", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "1 por matrícula", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.infoconsig.net.br/login", "obs": "Necessário número de referência do cartão ServFácil"}]}, {"nome": "GestãoConsig", "link": "https://www.gestaoconsig.com.br/", "obs": "Necessário CPF para simular", "convenios": [{"nome": "Palmácia", "convenio_oficial": "PREFEITURA DE PALMÁCIA - CE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.gestaoconsig.com.br/", "obs": "Exclusivo somente para a Solution"}, {"nome": "Nossa Senhora da Glória", "convenio_oficial": "MUNICÍPIO DE NOSSA SENHORA DA GLÓRIA/SE", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://www.gestaoconsig.com.br/home", "obs": "Necessário CPF para simular"}]}, {"nome": "Konexia", "link": "https://konexia-it.com/login.xhtml", "obs": "Necessário CPF para simular", "convenios": [{"nome": "Planaltina", "convenio_oficial": "PLANALTINA - GO", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "1 por rubrica", "cartao_beneficio": "Sim", "qtd_cb": "1 por rubrica", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://konexia-it.com/login.xhtml", "obs": "Necessário CPF para simular"}, {"nome": "São João de Pirabas", "convenio_oficial": "PREFEITURA MUNICIPAL DE SAO JOAO DE PIRABAS - PA", "status": "INATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "2 contratos", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://konexia-it.com/login.xhtml", "obs": "Necessário CPF para simular"}]}, {"nome": "LogConsig", "link": "https://faciltecnologia.com.br/consigfacil/macapa/", "obs": "Necessário somente CPF", "convenios": [{"nome": "Macapá", "convenio_oficial": "MACAPAPREV", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://faciltecnologia.com.br/consigfacil/macapa/", "obs": "SUSPENSO"}, {"nome": "MacapáPrev", "convenio_oficial": "MACAPAPREV", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://faciltecnologia.com.br/consigfacil/macapa/", "obs": "SUSPENSO"}]}, {"nome": "SmartConsig", "link": "https://smartconsig.com.br/trt12/Default.aspx", "obs": "Necessário CPF ou matrícula para simular", "convenios": [{"nome": "TRT 12° Região Santa Catarina", "convenio_oficial": "TRT 12° Região Santa Catarina", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário CPF ou matrícula para simular"}, {"nome": "TRIBUNAL REGIONAL DO TRABALHO DA 12A REGIAO - SC", "convenio_oficial": "TRIBUNAL REGIONAL DO TRABALHO DA 12A REGIAO - SC", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "1 por produto", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://smartconsig.com.br/trt12/Default.aspx", "obs": ""}]}, {"nome": "Asban", "link": "", "obs": "Necessário somente CPF", "convenios": [{"nome": "Asban", "convenio_oficial": "Asban", "status": "INATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Necessário somente CPF"}]}, {"nome": "CIP", "link": "https://www.portaldoconsignado.org.br/home?0", "obs": "", "convenios": [{"nome": "GOV DO ESTADO DO MATO GROSSO", "convenio_oficial": "GOV DO ESTADO DO MATO GROSSO", "status": "INATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "2 por matrícula", "refin_emp": "N/A", "refin_cb": "Não", "link": "https://www.portaldoconsignado.org.br/home?0", "obs": "SUSPENSO / Falta certificado digital- averbação"}]}, {"nome": "ConsigBR", "link": "https://consig.tecbr.com.br/", "obs": "Necessário CPF e matrícula para simular", "convenios": [{"nome": "Esplanada", "convenio_oficial": "MUNICÍPIO DE ESPLANADA - BA", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://consig.tecbr.com.br/", "obs": "Necessário CPF e matrícula para simular"}]}, {"nome": "ConsigSimples", "link": "https://www.consigsimples.com.br/consigsaojosemipibu/Login.aspx", "obs": "Necessário somente CPF", "convenios": [{"nome": "São José de Mipibu", "convenio_oficial": "SÃO JOSÉ DE MIPIBU", "status": "ATIVO", "emprestimo": "Não opera", "qtd_emp": "Não opera", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "N/A", "refin_cb": "Possível", "link": "https://www.consigsimples.com.br/consigsaojosemipibu/Login.aspx", "obs": "Necessário somente CPF"}]}, {"nome": "Hatchbank", "link": "", "obs": "Sistema para a digitação e acompanhamento de propostas", "convenios": [{"nome": "Hatchbank", "convenio_oficial": "Hatchbank", "status": "ATIVO", "emprestimo": "A verificar", "qtd_emp": "A verificar", "cartao_beneficio": "A verificar", "qtd_cb": "A verificar", "refin_emp": "A verificar", "refin_cb": "A verificar", "link": "", "obs": "Sistema para a digitação e acompanhamento de propostas"}]}, {"nome": "ProConsig", "link": "https://proconsig.com.br/login", "obs": "Necessário CPF ou matrícula para simular", "convenios": [{"nome": "Guarulhos", "convenio_oficial": "MUNICIPIO DE GUARULHOS", "status": "ATIVO", "emprestimo": "Sim", "qtd_emp": "Conforme margem", "cartao_beneficio": "Sim", "qtd_cb": "Conforme margem", "refin_emp": "Possível", "refin_cb": "Possível", "link": "https://proconsig.com.br/login", "obs": "100% da margem"}]}, {"nome": "Sepro", "link": "", "obs": "Necessário somente CPF e autorização do cliente no APP", "convenios": [{"nome": "São Jose do Rio Pardo", "convenio_oficial": "MUNICIPIO DE SAO JOSE DO RIO PARDO", "status": "OUTRO", "emprestimo": "Em implantação", "qtd_emp": "Em implantação", "cartao_beneficio": "Em implantação", "qtd_cb": "Em implantação", "refin_emp": "Em implantação", "refin_cb": "Em implantação", "link": "", "obs": "Necessário somente CPF e autorização do cliente no APP"}]}];
+
+let state = loadState();
+let currentView = "cards";
+let currentFilter = "TODOS";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function resetData() {
+  if (confirm("Deseja restaurar os dados originais extraídos das planilhas?")) {
+    state = JSON.parse(JSON.stringify(INITIAL_DATA));
+    saveState();
+    render();
+  }
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById("nav-cards").classList.toggle("active", v === "cards");
+  document.getElementById("nav-table").classList.toggle("active", v === "table");
+  document.getElementById("view-cards").style.display = v === "cards" ? "grid" : "none";
+  document.getElementById("view-table").style.display = v === "table" ? "block" : "none";
+  render();
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+
+function openModal() {
+  document.getElementById("modalGestora").classList.add("open");
+  document.getElementById("newGestoraNome").focus();
+}
+
+function closeModal() {
+  document.getElementById("modalGestora").classList.remove("open");
+}
+
+function saveGestora() {
+  const nome = document.getElementById("newGestoraNome").value.trim();
+  const link = document.getElementById("newGestoraUrl").value.trim();
+  const obs = document.getElementById("newGestoraObs").value.trim();
+  if (!nome) { alert("Informe o nome da gestora."); return; }
+  state.push({ nome, link, obs, convenios: [] });
+  saveState();
+  document.getElementById("newGestoraNome").value = "";
+  document.getElementById("newGestoraUrl").value = "";
+  document.getElementById("newGestoraObs").value = "";
+  closeModal();
+  render();
+}
+
+function addConvenio(gIdx) {
+  const nomeEl = document.getElementById(`add-nome-${gIdx}`);
+  const empEl = document.getElementById(`add-emp-${gIdx}`);
+  const cbEl = document.getElementById(`add-cb-${gIdx}`);
+  const refEmpEl = document.getElementById(`add-refemp-${gIdx}`);
+  const refCbEl = document.getElementById(`add-refcb-${gIdx}`);
+  const stEl = document.getElementById(`add-st-${gIdx}`);
+
+  const nome = nomeEl.value.trim();
+  if (!nome) { alert("Informe o nome do convênio."); return; }
+
+  state[gIdx].convenios.push({
+    nome,
+    convenio_oficial: nome,
+    status: stEl.value,
+    emprestimo: empEl.value ? "Sim" : "Não opera",
+    qtd_emp: empEl.value || "Não opera",
+    cartao_beneficio: cbEl.value ? "Sim" : "Não opera",
+    qtd_cb: cbEl.value || "Não opera",
+    refin_emp: refEmpEl.value,
+    refin_cb: refCbEl.value,
+    link: state[gIdx].link || "",
+    obs: ""
+  });
+  saveState();
+  render();
+}
+
+function toggleConvenioStatus(gIdx, cIdx) {
+  const c = state[gIdx].convenios[cIdx];
+  c.status = c.status === "ATIVO" ? "INATIVO" : "ATIVO";
+  saveState();
+  render();
+}
+
+function deleteConvenio(gIdx, cIdx) {
+  if (confirm("Remover este convênio?")) {
+    state[gIdx].convenios.splice(cIdx, 1);
+    saveState();
+    render();
+  }
+}
+
+function fmtValClass(val) {
+  const v = String(val || "").toLowerCase();
+  if (v.includes("possível") || v.includes("contrato") || v.includes("rubrica") || v.includes("margem") || v.includes("matrícula") || v.includes("consignação") || v.includes("produto") || v.includes("servidor")) return "val-ok";
+  if (v.includes("não") || v.includes("n/a")) return "val-no";
+  if (v.includes("implantação") || v.includes("verificar")) return "val-imp";
+  return "";
+}
+
+function matchesQuery(g, c, q) {
+  if (!q) return true;
+  const hay = [
+    g.nome, g.obs, c.nome, c.convenio_oficial,
+    c.emprestimo, c.qtd_emp, c.cartao_beneficio, c.qtd_cb,
+    c.refin_emp, c.refin_cb, c.obs
+  ].join(" ").toLowerCase();
+  return hay.includes(q);
+}
+
+let editing = null;
+const OPT_OPERA = ["Sim","Não opera","Em implantação","A verificar"];
+const OPT_REFIN = ["Possível","Não","N/A","Em implantação","A verificar"];
+const OPT_QTD = ["1 contrato","2 contratos","3 contratos","5 contratos","Conforme margem","1 por matrícula","1 por rubrica","Não opera","A verificar"];
+function selHtml(id, opts, val) {
+  const list = opts.includes(val) ? opts : [val, ...opts];
+  return `<select id="${id}">${list.map(o => `<option value="${escapeAttr(o)}" ${o === val ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select>`;
+}
+function editForm(g, c, v) {
+  return `<div class="edit-form">
+    <label class="full">Convênio<input id="ed-nome" value="${escapeAttr(v.nome)}"></label>
+    <label>Status${selHtml("ed-status", ["ATIVO","INATIVO","OUTRO"], v.status)}</label>
+    <label>Link do portal<input id="ed-link" value="${escapeAttr(v.link)}"></label>
+    <label>Empréstimo${selHtml("ed-emp", OPT_OPERA, v.emprestimo)}</label>
+    <label>Qtd. contratações empréstimo<input id="ed-qemp" list="dl-qtd" value="${escapeAttr(v.qtd_emp)}"></label>
+    <label>Cartão benefício${selHtml("ed-cb", OPT_OPERA, v.cartao_beneficio)}</label>
+    <label>Qtd. contratações cartão<input id="ed-qcb" list="dl-qtd" value="${escapeAttr(v.qtd_cb)}"></label>
+    <label>Refin empréstimo${selHtml("ed-remp", OPT_REFIN, v.refin_emp)}</label>
+    <label>Refin cartão benefício${selHtml("ed-rcb", OPT_REFIN, v.refin_cb)}</label>
+    <label class="full">Observações<input id="ed-obs" value="${escapeAttr(v.obs)}"></label>
+    <datalist id="dl-qtd">${OPT_QTD.map(o => `<option value="${escapeAttr(o)}">`).join("")}</datalist>
+    <div class="edit-actions"><button class="btn-cancel" onclick="cancelEdit()">Cancelar</button><button class="btn-save" onclick="saveConv(${g}, ${c})">Salvar</button></div>
+  </div>`;
+}
+function editConv(g, c) { editing = { g, c }; render(); }
+function cancelEdit() { editing = null; render(); }
+function saveConv(g, c) {
+  const v = state[g].convenios[c], val = id => document.getElementById(id).value.trim();
+  v.nome = val("ed-nome") || v.nome;
+  v.status = val("ed-status");
+  v.link = val("ed-link");
+  v.emprestimo = val("ed-emp");
+  v.qtd_emp = v.emprestimo === "Não opera" ? "Não opera" : (val("ed-qemp") || v.emprestimo);
+  v.cartao_beneficio = val("ed-cb");
+  v.qtd_cb = v.cartao_beneficio === "Não opera" ? "Não opera" : (val("ed-qcb") || v.cartao_beneficio);
+  v.refin_emp = val("ed-remp");
+  v.refin_cb = val("ed-rcb");
+  v.obs = val("ed-obs");
+  editing = null;
+  saveState();
+  render();
+}
+function isEd(g, c) { return editing && editing.g === g && editing.c === c; }
+
+function render() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  let totalGestoras = 0, totalConvs = 0, ativos = 0, inativos = 0;
+
+  state.forEach(g => {
+    totalGestoras++;
+    g.convenios.forEach(c => {
+      totalConvs++;
+      if (c.status === "ATIVO") ativos++;
+      else if (c.status === "INATIVO") inativos++;
+    });
+  });
+
+  document.getElementById("stat-gestoras").textContent = totalGestoras;
+  document.getElementById("stat-total").textContent = totalConvs;
+  document.getElementById("stat-ativos").textContent = ativos;
+  document.getElementById("stat-inativos").textContent = inativos;
+
+  const cardsEl = document.getElementById("view-cards");
+  const tableEl = document.getElementById("view-table");
+
+  let cardsHtml = "";
+  let tableRows = "";
+
+  state.forEach((g, gIdx) => {
+    const filteredConvs = g.convenios
+      .map((c, cIdx) => ({ c, cIdx }))
+      .filter(({ c }) => {
+        const stOk = currentFilter === "TODOS" || c.status === currentFilter;
+        return stOk && matchesQuery(g, c, q);
+      });
+
+    const gMatchOnly = !q && currentFilter === "TODOS";
+    if (!gMatchOnly && filteredConvs.length === 0) return;
+
+    const convCardsHtml = filteredConvs.map(({ c, cIdx }) => `
+      <div class="conv-card ${c.status === 'INATIVO' ? 'inativo' : ''}">
+        <div class="conv-top">
+          <div>
+            <div class="conv-title">${escapeHtml(c.nome)}</div>
+            ${c.convenio_oficial && c.convenio_oficial !== c.nome ? `<div class="conv-sub">${escapeHtml(c.convenio_oficial)}</div>` : ""}
+          </div>
+          <span class="status-pill status-${c.status}">${c.status}</span>
+        </div>
+
+        ${isEd(gIdx, cIdx) ? editForm(gIdx, cIdx, c) : `<div class="specs-grid">
+          <div class="spec-item">
+            <span class="spec-label">Empréstimo (Qtd. Contratações)</span>
+            <span class="spec-val ${fmtValClass(c.qtd_emp)}">${escapeHtml(c.emprestimo)} — ${escapeHtml(c.qtd_emp)}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Cartão Benefício (Qtd. Contratações)</span>
+            <span class="spec-val ${fmtValClass(c.qtd_cb)}">${escapeHtml(c.cartao_beneficio)} — ${escapeHtml(c.qtd_cb)}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Refin Empréstimo</span>
+            <span class="spec-val ${fmtValClass(c.refin_emp)}">${escapeHtml(c.refin_emp)}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Refin Cartão Benefício</span>
+            <span class="spec-val ${fmtValClass(c.refin_cb)}">${escapeHtml(c.refin_cb)}</span>
+          </div>
+        </div>`}
+
+        <div class="conv-footer">
+          <span>${c.obs ? escapeHtml(c.obs) : (c.link ? `<a href="${escapeAttr(c.link)}" target="_blank" style="color:var(--purple);font-weight:700;">Abrir Portal</a>` : "")}</span>
+          <div class="conv-actions">
+            <button class="mini-btn" onclick="editConv(${gIdx}, ${cIdx})">✎ Editar</button>
+            <button class="mini-btn" onclick="toggleConvenioStatus(${gIdx}, ${cIdx})">Alternar Status</button>
+            <button class="mini-btn del" onclick="deleteConvenio(${gIdx}, ${cIdx})">✕</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    cardsHtml += `
+      <article class="gestora-card">
+        <div class="gestora-header">
+          <div>
+            <div class="gestora-name">${escapeHtml(g.nome)}</div>
+            <div class="gestora-meta">
+              ${g.link ? `<a href="${escapeAttr(g.link)}" target="_blank">🔗 ${escapeHtml(g.link)}</a>` : "<span>Sem link cadastrado</span>"}
+            </div>
+          </div>
+          <span class="gestora-count-badge">${filteredConvs.length} convênio(s)</span>
+        </div>
+        ${g.obs ? `<div class="gestora-obs">💡 ${escapeHtml(g.obs)}</div>` : ""}
+        <div class="convenios-container">
+          ${convCardsHtml || `<div style="font-size:12px;color:var(--text-muted);padding:8px;">Nenhum convênio corresponde ao filtro selecionado.</div>`}
+        </div>
+        <div class="add-conv-box">
+          <div class="add-row">
+            <input type="text" id="add-nome-${gIdx}" placeholder="Novo convênio / município..." style="flex:1;min-width:130px;">
+            <select id="add-st-${gIdx}">
+              <option value="ATIVO">ATIVO</option>
+              <option value="INATIVO">INATIVO</option>
+            </select>
+          </div>
+          <div class="add-row">
+            <input type="text" id="add-emp-${gIdx}" placeholder="Qtd. Empréstimo (ex: 1 contrato)" style="flex:1;min-width:120px;">
+            <input type="text" id="add-cb-${gIdx}" placeholder="Qtd. Cartão Ben. (ex: 1 contrato)" style="flex:1;min-width:120px;">
+          </div>
+          <div class="add-row">
+            <select id="add-refemp-${gIdx}" style="flex:1;">
+              <option value="Possível">Refin Emp.: Possível</option>
+              <option value="Não">Refin Emp.: Não</option>
+              <option value="N/A">Refin Emp.: N/A</option>
+            </select>
+            <select id="add-refcb-${gIdx}" style="flex:1;">
+              <option value="Possível">Refin Cartão: Possível</option>
+              <option value="Não">Refin Cartão: Não</option>
+              <option value="N/A">Refin Cartão: N/A</option>
+            </select>
+            <button class="btn-add" onclick="addConvenio(${gIdx})">+ Adicionar</button>
+          </div>
+        </div>
+      </article>
+    `;
+
+    filteredConvs.forEach(({ c }) => {
+      tableRows += `
+        <tr>
+          <td><strong>${escapeHtml(g.nome)}</strong></td>
+          <td>${escapeHtml(c.nome)}</td>
+          <td><span class="status-pill status-${c.status}">${c.status}</span></td>
+          <td>${escapeHtml(c.emprestimo)}</td>
+          <td class="${fmtValClass(c.qtd_emp)}"><strong>${escapeHtml(c.qtd_emp)}</strong></td>
+          <td>${escapeHtml(c.cartao_beneficio)}</td>
+          <td class="${fmtValClass(c.qtd_cb)}"><strong>${escapeHtml(c.qtd_cb)}</strong></td>
+          <td class="${fmtValClass(c.refin_emp)}"><strong>${escapeHtml(c.refin_emp)}</strong></td>
+          <td class="${fmtValClass(c.refin_cb)}"><strong>${escapeHtml(c.refin_cb)}</strong></td>
+        </tr>
+      `;
+    });
+  });
+
+  cardsEl.innerHTML = cardsHtml || `<div style="padding:24px;color:var(--text-muted);">Nenhum resultado encontrado.</div>`;
+  tableEl.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Gestora</th>
+          <th>Convênio</th>
+          <th>Status</th>
+          <th>Empréstimo</th>
+          <th>Qtd. Contratações Empréstimo</th>
+          <th>Cartão Benefício</th>
+          <th>Qtd. Contratações Cartão Benefício</th>
+          <th>Refin Empréstimo</th>
+          <th>Refin Cartão Benefício</th>
+        </tr>
+      </thead>
+      <tbody>${tableRows || `<tr><td colspan="9">Nenhum registro encontrado.</td></tr>`}</tbody>
+    </table>
+  `;
+}
+
+function exportCSV() {
+  const rows = [["Gestora", "Convenio", "Status", "Emprestimo", "Qtd Contratacoes Emprestimo", "Cartao Beneficio", "Qtd Contratacoes Cartao Beneficio", "Refin Emprestimo", "Refin Cartao Beneficio"]];
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  state.forEach(g => {
+    g.convenios.filter(c => (currentFilter === "TODOS" || c.status === currentFilter) && matchesQuery(g, c, q)).forEach(c => {
+      rows.push([g.nome, c.nome, c.status, c.emprestimo, c.qtd_emp, c.cartao_beneficio, c.qtd_cb, c.refin_emp, c.refin_cb]);
+    });
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "crm_tafacil_convenios.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function escapeAttr(s) {
+  return String(s || "").replace(/"/g, "&quot;");
+}
+
+render();
+</script>
+</body>
+</html>
