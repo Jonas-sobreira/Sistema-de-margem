@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="petroleo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CÓPIA DE COMPARAÇÃO: o navegador bloqueia qualquer conexão. Só abre a demonstração. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Consignado na Nuvem</title>
+<link rel="icon" href="data:,">
+<style>
+/* ===== Temas: só valores. Nenhum componente escreve cor direto. ===== */
+[data-tema]{
+  /* status dos telefones: iguais em todos os temas, por significado */
+  --st-nao-testado:#7A8594; --st-respondeu:#1E9E57; --st-sem-retorno:#C27C0E; --st-inativo:#8B6FD6; --st-descartado:#C2477F;
+  --area-visao:var(--pilula-texto); --area-dia:var(--pilula-texto); --area-base:var(--pilula-texto);
+  --area-fidel:var(--pilula-texto); --area-metas:var(--pilula-texto); --area-msg:var(--pilula-texto); --area-config:var(--pilula-texto);
+  /* tela de entrada: o lado esquerdo é verde petróleo escuro em todos os temas */
+  --entrada:#0B2B2A; --entrada-texto:#EAF4F2; --entrada-fraco:#B4CCC8; --entrada-borda:#3D6663;
+  --brilho:none; --veu:rgb(0 0 0 / .5); --sombra:0 18px 50px rgb(0 0 0 / .22);
+}
+[data-tema=petroleo]{color-scheme:light;
+  --lateral:#0B2B2A; --lateral-texto:#C9DAD7; --pilula:#1B4A47; --pilula-texto:#FFFFFF; --lateral-borda:#1B4240;
+  --fundo:#F3F6F5; --card:#FFFFFF; --suave:#EAF0EE; --borda:#DDE5E3; --contorno:#7D918E; --texto:#12302E; --fraco:#566C69;
+  --acao:#12A150; --botao:#0C7A3B; --botao-hover:#09652F; --botao-texto:#FFFFFF; --link:#0A6B34;
+  --alerta-fundo:#FDECEA; --alerta-texto:#B3261E; --dado:#2B7A72}
+[data-tema=dark]{color-scheme:dark;
+  --lateral:#0E0F12; --lateral-texto:#B4B9C1; --pilula:#22252B; --pilula-texto:#FFFFFF; --lateral-borda:#24272D;
+  --fundo:#0A0B0D; --card:#15171B; --suave:#1E2126; --borda:#24272D; --contorno:#6A717C; --texto:#ECEEF1; --fraco:#959BA5;
+  --acao:#4ADE80; --botao:#4ADE80; --botao-hover:#74E89D; --botao-texto:#062312; --link:#4ADE80;
+  --alerta-fundo:#3A1417; --alerta-texto:#FF7B7B; --dado:#86B89B;
+  --area-visao:#7C9CFF; --area-dia:#FFB84D; --area-base:#4ADE80; --area-fidel:#C084FC; --area-metas:#F472B6; --area-msg:#2DD4BF;
+  --sombra:0 18px 50px rgb(0 0 0 / .6)}
+[data-tema=azul]{color-scheme:dark;
+  --lateral:#080D22; --lateral-texto:#B3BEE3; --pilula:#1A2756; --pilula-texto:#FFFFFF; --lateral-borda:#1D2A5C;
+  --fundo:#060A1A; --card:#0E1530; --suave:#16204A; --borda:#1D2A5C; --contorno:#6676AC; --texto:#E6ECFF; --fraco:#94A2CE;
+  --acao:#4F8CFF; --botao:#4F8CFF; --botao-hover:#77A6FF; --botao-texto:#050A1C; --link:#7FACFF;
+  --alerta-fundo:#3A1620; --alerta-texto:#FF7B89; --dado:#93A9E6;
+  --brilho:radial-gradient(closest-side, rgb(79 140 255 / .34), transparent); --sombra:0 18px 50px rgb(0 0 0 / .6)}
+[data-tema=mono]{color-scheme:light;
+  --lateral:#EFE9DD; --lateral-texto:#4D483E; --pilula:#111111; --pilula-texto:#FFFFFF; --lateral-borda:#DDD4C2;
+  --fundo:#F6F2EA; --card:#FFFDF8; --suave:#F0EADE; --borda:#DDD4C2; --contorno:#8D8675; --texto:#111111; --fraco:#645E52;
+  --acao:#111111; --botao:#111111; --botao-hover:#3A3A3A; --botao-texto:#FFFFFF; --link:#111111;
+  --alerta-fundo:#F7DAD7; --alerta-texto:#A3211A; --dado:#6B6353}
+
+/* ===== Base ===== */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--fundo)}
+body{margin:0;min-height:100vh;background:var(--fundo);color:var(--texto);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1{font-size:22px;line-height:1.25;font-weight:650;letter-spacing:-.015em}
+h2{font-size:15px;line-height:1.35;font-weight:650}
+h3{font-size:13px;font-weight:650}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--acao);outline-offset:2px}
+h1[tabindex]:focus-visible{outline:0} /* foco só para o leitor de tela; não é clicável */
+.lateral :focus-visible{outline-color:var(--pilula-texto)}
+[data-tema=mono] h1[tabindex]:focus-visible{outline:0} /* foco só para o leitor de tela; não é clicável */
+.lateral :focus-visible{outline-color:var(--texto)}
+.fraco{color:var(--fraco)} .peq{font-size:13px} .num{font-variant-numeric:tabular-nums}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .entre{justify-content:space-between}
+::selection{background:color-mix(in srgb,var(--acao) 28%,var(--card));color:var(--texto)} html{scrollbar-color:var(--contorno) var(--fundo)}
+.pilha{display:grid;gap:18px} .pilha>*{min-width:0}
+
+/* ===== Estrutura ===== */
+.app:not([hidden]){display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.lateral{background:var(--lateral);color:var(--lateral-texto);border-right:1px solid var(--lateral-borda);padding:20px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.marca{display:flex;gap:10px;align-items:center;padding:0 10px 24px;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;color:var(--pilula-texto)} [data-tema=mono] .marca{color:var(--texto)}
+.menu{position:relative;display:flex;flex-direction:column;gap:4px;flex:1}
+.menu .rodape{margin-top:auto}
+.menu button{position:relative;z-index:1;display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:6px;background:none;text-align:left;color:var(--lateral-texto)}
+.menu button:hover{background:color-mix(in srgb,var(--lateral-texto) 12%,transparent)}
+.menu button[aria-current]{color:var(--pilula-texto);font-weight:600;background:none}
+.menu button[aria-current] svg{color:var(--area)}
+[data-tema=dark] .menu button svg{color:var(--area)}
+.curto{display:none}
+.menu .conta{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.pilula{position:absolute;left:0;top:0;width:100%;height:42px;border-radius:6px;background:var(--pilula);transition:transform .18s ease-out,width .18s ease-out}
+[data-tema=dark] .pilula{background:color-mix(in srgb,var(--area) 20%,var(--lateral))}
+.topo{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:14px var(--margem);background:var(--fundo);border-bottom:1px solid var(--borda)}
+.topo h1{margin-right:auto;white-space:nowrap}
+.busca{position:relative;flex:0 1 300px} .busca svg{position:absolute;left:11px;top:11px;color:var(--fraco);pointer-events:none} .busca #buscaTopo{padding-left:36px;width:100%}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--suave);color:var(--texto);display:grid;place-items:center;font-weight:650;font-size:13px;overflow:hidden;flex:none;border:1px solid var(--borda);padding:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+/* Barra do topo, faixa e conteúdo usam a mesma margem: centraliza em tela grande e aproveita o espaço em tela enorme. */
+.app{--margem:max(28px,min(50% - 692px,9%))}
+main{padding:24px var(--margem) 60px;outline:0}
+.demo{font-size:13px;padding:6px var(--margem);background:var(--suave);color:var(--texto)}
+
+/* ===== Peças ===== */
+.card{background:var(--card);border:1px solid var(--borda);border-radius:8px;padding:20px}
+/* Folha: uma superfície só, dividida por fios, no lugar de caixas soltas. */
+.kpis,.duas{background:var(--borda);border:1px solid var(--borda);border-radius:8px;overflow:hidden} .kpis>.card,.duas>.card{border:0;border-radius:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--borda);background:var(--card);color:var(--texto);font-weight:550;text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s,transform .08s}
+.btn:hover{background:var(--suave);border-color:var(--contorno)}
+.btn:active,.menu button:active,.clicavel:active{transform:scale(.98)}
+.btn.principal{background:var(--botao);border-color:var(--botao);color:var(--botao-texto)}
+.btn.principal:hover{background:var(--botao-hover);border-color:var(--botao-hover)}
+/* Nas listas o verde é só um tom: o botão cheio fica para a ação principal da tela. */
+.btn.tom{background:color-mix(in srgb,var(--acao) 13%,var(--card));border-color:transparent;color:var(--link)} .btn.tom:hover{background:color-mix(in srgb,var(--acao) 24%,var(--card));border-color:var(--link)}
+.btn.quieto{background:none;border-color:transparent;font-weight:500;color:var(--fraco)} .btn.quieto:hover{background:var(--suave);color:var(--texto)}
+.btn.perigo{background:var(--card);border-color:var(--alerta-texto);color:var(--alerta-texto)}
+.btn.perigo:hover{background:var(--alerta-texto);border-color:var(--alerta-texto);color:var(--alerta-fundo)}
+.btn.peq{min-height:34px;padding:0 10px;font-size:13px}
+.btn.icone{width:40px;padding:0}
+.btn:disabled{opacity:.55;cursor:default}
+.btn[aria-pressed=true]{background:var(--suave);border-color:var(--contorno)}
+input:not([type=checkbox],[type=radio],[type=file]),select,textarea{background:var(--card);border:1px solid var(--contorno);border-radius:6px;padding:8px 11px;min-height:40px;max-width:100%}
+input:not([type=checkbox],[type=radio],[type=file]),select{height:40px;padding-block:0}
+textarea{resize:vertical;width:100%;line-height:1.45}
+::file-selector-button{font:inherit;color:var(--texto);background:var(--suave);border:1px solid var(--contorno);border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer}
+#erroForm,#erroConexao,#erroRelato{color:var(--alerta-texto);font-weight:600} #erroForm:empty,#erroConexao:empty,#erroRelato:empty{display:none}
+::placeholder{color:var(--fraco);opacity:1}
+input[type=checkbox],input[type=radio]{accent-color:var(--botao);width:17px;height:17px;margin:0}
+.campo{display:grid;gap:5px;font-size:13px;font-weight:550;min-width:0} .campo>input,.campo>select,.campo>textarea{font-size:15px;font-weight:400;width:100%}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.selo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid transparent;background:var(--suave);color:var(--texto);white-space:nowrap}
+.selo.alerta{background:var(--alerta-fundo);color:var(--alerta-texto)}
+.aviso-alerta{background:var(--alerta-fundo);color:var(--alerta-texto);border:1px solid transparent;border-radius:8px;padding:10px 12px 10px 16px}
+.nota{font-size:13px;color:var(--fraco);max-width:75ch} .nota.previa{color:var(--texto);background:var(--suave);border-radius:6px;padding:10px 12px;max-width:none}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.ponto{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--cor);flex:none}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.duas{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1px} .duas>.card{padding:22px 24px}
+
+/* Escolha de tema */
+.temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.tema{border:2px solid var(--borda);border-radius:11px;background:var(--card);color:var(--texto);padding:7px 7px 8px;text-align:left;font-size:13px;font-weight:550}
+.tema:hover{border-color:var(--contorno)} .tema[aria-pressed=true]{border-color:var(--acao)}
+.mini{display:grid;grid-template-columns:26px 1fr;height:66px;border-radius:6px;overflow:hidden;background:var(--fundo);border:1px solid var(--borda);margin-bottom:6px}
+.mini i{display:block} .mini .l{background:var(--lateral);padding:7px 4px} .mini .l i{height:7px;border-radius:3px;background:var(--pilula);border:1px solid var(--lateral-borda)}
+.mini .c{margin:8px;padding:7px;background:var(--card);border:1px solid var(--borda);border-radius:4px;display:grid;gap:5px;align-content:start}
+.mini .c i{height:5px;border-radius:3px;background:var(--texto);width:70%} .mini .c i+i{background:var(--acao);width:40%;height:9px}
+#menuTema{position:fixed;inset:auto;margin:0;width:310px;padding:14px;background:var(--card);color:var(--texto);border:1px solid var(--borda);border-radius:12px;box-shadow:var(--sombra)}
+
+/* Troca de tema: o círculo é animado no script; aqui só desliga o fade automático */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* ===== Telas ===== */
+.kpis{display:flex;flex-wrap:wrap;gap:1px}
+.kpi{position:relative;isolation:isolate;flex:1 1 200px;display:grid;gap:1px;align-content:start} .kpis>.kpi{padding:14px 20px}
+.kpi::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--brilho);pointer-events:none}
+.kpi::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--card);opacity:.82}
+.kpi b{font-size:22px;line-height:1.3;font-weight:650;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.kpi:has(>.mini-graf){grid-template-columns:auto minmax(0,1fr);column-gap:16px} .kpi:has(>.mini-graf)>:nth-child(-n+3){grid-column:1/-1} .kpi:has(>.mini-graf)>b{grid-column:1;grid-row:2}
+.kpi .mini-graf{grid-column:2;grid-row:2;justify-self:end;align-self:center;height:22px;width:100%;max-width:92px;color:var(--dado);stroke-width:1.75;overflow:visible}
+.barra{height:6px;border-radius:2px;background:var(--suave);overflow:hidden} .barra i{display:block;height:100%;background:var(--dado)}
+/* Cota do chip: 20 riscos, um por contato do dia. */
+.cota{display:grid;gap:4px;font-size:13px;font-weight:600} .cota i{display:block;height:9px;width:138px;--f:calc(var(--n)*7px);background:linear-gradient(90deg,var(--dado) var(--f),var(--traco) var(--f));--traco:color-mix(in srgb,var(--contorno) 45%,transparent);-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px)} .cota.alerta{color:var(--alerta-texto)} .cota.alerta i{background:var(--alerta-texto)}
+.grafico{width:100%;height:210px;display:block;color:var(--dado)} .grafico .meta{stroke:var(--fraco);stroke-dasharray:5 5} .grafico .area{fill:var(--dado);opacity:.12;stroke:none}
+.eixo{display:flex;justify-content:space-between;font-size:12px;color:var(--fraco);margin-top:6px}
+.funil{display:grid;gap:4px} .funil .passo{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center} .funil .barra{height:14px}
+.funil .taxa{padding-left:120px;font-size:12px;color:var(--fraco)}
+.cliente{position:relative;display:flex;flex-direction:column;gap:9px;transition:border-color .12s,transform .08s}
+.cliente:hover{border-color:var(--contorno)}
+.abre{border:0;background:none;padding:0;text-align:left;font-weight:650;font-size:15px}
+.cliente .abre::after{content:"";position:absolute;inset:0;border-radius:8px} .cliente .abre:hover,td .abre:hover{color:var(--link)}
+.cliente .abre:focus-visible{outline:0} .cliente .abre:focus-visible::after{outline:3px solid var(--acao);outline-offset:2px}
+.cliente .acima,.cliente .btn,.cliente select{position:relative;z-index:1}
+.cliente .acoes{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px} .cliente .acoes .btn:nth-child(3):last-child{grid-column:1/-1} .cliente .acoes .btn{padding:0 10px;font-size:13px}
+/* Lista de trabalho: uma linha por cliente, para percorrer de cima para baixo. */
+.faixas{container-type:inline-size;background:var(--card);border:1px solid var(--borda);border-radius:8px;overflow:hidden} .faixas>.cliente{border:0;border-radius:0;padding:14px 20px;gap:8px} .faixas>.cliente+.cliente{border-top:1px solid var(--borda)} .faixas>.cliente:hover{background:color-mix(in srgb,var(--suave) 55%,var(--card))} .faixas .abre::after{border-radius:0!important;outline-offset:-3px!important}
+.quem{display:flex;gap:8px 12px;align-items:center;justify-content:space-between} .quem>div{display:grid;gap:4px;justify-items:start;min-width:0}
+@container (min-width:940px){.faixas>.cliente{display:grid;align-items:center;gap:20px} .faixas>.do-dia{grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) 152px 128px 236px} .faixas>.fechado{grid-template-columns:minmax(0,1.1fr) 158px minmax(0,.9fr) 400px} .faixas .acoes{margin:0} .faixas>.do-dia label select{width:100%} .faixas>.fechado .acoes{grid-template-columns:auto auto auto;justify-content:end} .faixas>.fechado .acoes .btn:nth-child(3):last-child{grid-column:auto}}
+.barra-dia{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end} .barra-dia .filtros{flex:1 1 520px} .barra-dia .filtros .campo{flex-basis:125px} .barra-dia #btnFoco{margin-left:auto}
+.resultado{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:6px} .resultado .btn{padding:0 4px;font-size:12.5px;white-space:normal;line-height:1.15}
+.tel-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end} .filtros .campo{flex:1 1 150px;max-width:240px}
+.rolagem{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:13px} th{font-size:12px;font-weight:600;color:var(--fraco);text-align:left;white-space:nowrap} th,td{padding:9px 10px;border-bottom:1px solid var(--borda)} tbody tr:hover{background:var(--suave)} td .abre{white-space:nowrap} td.dir,th.dir{text-align:right;font-variant-numeric:tabular-nums} tfoot td{font-weight:650;border-bottom:0}
+.vazio{text-align:center;padding:44px 20px;border:1px dashed var(--contorno);border-radius:12px;display:grid;gap:8px;justify-items:center} .vazio p{max-width:46ch}
+.mais-itens{justify-self:center} .no-fim{align-self:end} .no-inicio{justify-self:start}
+.valor-grande{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.foco{width:100%;max-width:660px;margin:0 auto}
+/* ===== Ficha, confirmação e avisos ===== */
+dialog{border:1px solid var(--borda);background:var(--card);color:var(--texto);padding:0;box-shadow:var(--sombra)} dialog::backdrop{background:var(--veu)}
+#ficha{position:fixed;inset:0 0 0 auto;margin:0;width:min(580px,100vw);max-width:none;height:100dvh;max-height:none;border-width:0 0 0 1px;overflow-y:auto;overscroll-behavior:contain}
+.ficha-topo{position:sticky;top:0;z-index:3;background:var(--card);padding:16px 22px;border-bottom:1px solid var(--borda);display:flex;gap:12px;align-items:center}
+.ficha-topo>div{flex:1;min-width:0}
+.secao{padding:18px 22px;border-bottom:1px solid var(--borda);display:grid;gap:12px}
+.telefone{display:grid;grid-template-columns:auto 1fr minmax(0,232px) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--borda);border-radius:6px} .telefone.eh-principal{border-color:var(--acao)} .telefone.riscado .numero{text-decoration:line-through;color:var(--fraco)}
+.dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px} .dados dt{font-size:12px;color:var(--fraco)}
+#confirma,#relato{width:min(420px,calc(100vw - 32px));border-radius:14px;padding:22px} #relato{width:min(500px,calc(100vw - 24px))}
+.opcao{display:inline-flex;align-items:center;gap:7px;min-height:32px}
+.link{border:0;background:none;padding:4px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px;text-align:left;font-size:13px}
+.lateral .link{color:var(--lateral-texto);padding:12px 12px 0}
+.sugestao{padding:12px 16px}
+#avisos{position:fixed;right:20px;bottom:20px;z-index:60;display:grid;gap:8px;width:min(390px,calc(100vw - 28px))}
+.aviso{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--card);color:var(--texto);border:1px solid var(--contorno);border-radius:11px;padding:10px 12px;box-shadow:var(--sombra);font-size:14px} .aviso span{flex:1 1 170px} .aviso>svg{color:var(--acao)} .aviso.erro{background:var(--alerta-fundo);color:var(--alerta-texto);border-color:var(--alerta-texto)} .aviso.erro>svg{color:inherit}
+@media (max-width:860px){#avisos{right:14px;top:10px;bottom:auto} dialog #avisos{top:auto} dialog #avisos{bottom:14px} .telefone{grid-template-columns:auto 1fr auto} .telefone select{grid-column:1/-1;grid-row:2} .grade{grid-template-columns:minmax(0,1fr)} .funil .passo{grid-template-columns:92px 1fr 34px} .funil .taxa{padding-left:102px}}
+/* ===== Entrada: conectar à planilha ===== */
+.entrada:not([hidden]){display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.entrada aside{background:var(--entrada);color:var(--entrada-texto);display:flex;flex-direction:column;justify-content:center;gap:26px;padding:48px clamp(32px,6vw,110px)}
+.entrada .marca{padding:0;color:var(--entrada-texto);font-size:15px}
+.entrada aside h1{font-size:clamp(28px,3vw,42px);line-height:1.15;max-width:14em;text-wrap:balance}
+.entrada ol{display:grid;gap:14px;max-width:440px} .entrada li{display:flex;gap:12px;align-items:baseline;color:var(--entrada-fraco)}
+.entrada li>svg{align-self:center;color:var(--entrada-texto)}
+.novidades{max-width:440px;border-top:1px solid var(--entrada-borda);padding-top:18px;font-size:14px} .novidades h2{font-size:15px;margin-bottom:8px} .novidades ul{list-style:disc;padding-left:18px;display:grid;gap:5px} .entrada .novidades li{display:list-item}
+.entrada main{display:grid;grid-template-rows:1fr auto;justify-items:center;padding:40px 24px 24px;background:var(--fundo)}
+.entrada .caixa{width:min(420px,100%);align-self:center;display:grid;gap:18px} .entrada .caixa h2{font-size:24px;line-height:1.2}
+.abas{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--borda)} .abas button{border:0;border-bottom:3px solid transparent;background:none;min-height:44px;color:var(--fraco);font-weight:600}
+.abas button:hover{color:var(--texto)} .abas button[aria-pressed=true]{color:var(--texto);border-bottom-color:var(--acao)}
+.com-botao{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px} .com-botao input{font-size:15px;font-weight:400}
+@media (max-width:799px){.entrada:not([hidden]){display:block} .entrada aside{padding:18px 20px;gap:8px} .entrada aside h1{font-size:21px} .entrada ol{display:none} .novidades{padding-top:8px;font-size:12.5px} .novidades h2{font-size:13px;margin-bottom:4px} .novidades ul{gap:2px} .entrada main{padding:26px 18px;gap:28px}}
+/* ===== Primeira carga e abertura do dia ===== */
+.osso{background:var(--suave);border-radius:8px;animation:pulsar 1.1s ease-in-out infinite alternate} @keyframes pulsar{to{opacity:.45}}
+
+@media (min-width:2200px){.duas:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1100px){.duas{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:861px){.so-celular{display:none}}
+@media (max-width:860px){
+  .app:not([hidden]){display:block;padding-bottom:66px}
+  .lateral{position:fixed;inset:auto 0 0 0;height:auto;z-index:30;padding:6px;border:0;border-top:1px solid var(--lateral-borda)}
+  .lateral .marca,.lateral .link,.menu .conta,.longo{display:none} .curto{display:inline}
+  .menu{flex-direction:row;gap:2px} .menu .rodape{margin:0}
+  .menu button{flex-direction:column;justify-content:center;gap:2px;padding:4px 0;min-height:50px;font-size:10.5px;flex:1 1 0;min-width:0;text-align:center;line-height:1.15}
+  .pilula{height:50px}
+  .topo{flex-wrap:wrap;padding:10px var(--margem)} .busca{order:9;flex:1 1 100%} #topoExtra{order:8;flex:1 1 100%} #topoExtra>*{flex:1 1 130px;justify-content:center} #topoExtra .selo{min-height:32px} #topoExtra select{width:100%}
+  .kpis>.kpi{flex-basis:calc(50% - 1px);padding:9px 14px} .duas>.card{padding:18px 16px} .faixas>.cliente{padding:14px} .barra-dia{gap:12px} .barra-dia .filtros{flex-basis:100%;gap:8px} .barra-dia .filtros{order:3} .barra-dia .cota i{width:98px;--f:calc(var(--n)*5px);-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);mask-image:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px)} .kpi b{font-size:18px}
+  .app{--margem:14px} .app main{padding:16px 14px 40px}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="entrada" id="entrada" hidden></div>
+<div class="app" id="app" hidden>
+  <aside class="lateral">
+    <div class="marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.6 4.2 4.2 0 0 1 17.5 18z"/></svg>Consignado na Nuvem</div>
+    <nav class="menu" id="menu" aria-label="Telas"></nav>
+    <button type="button" class="link" data-a="relatar">Achou um erro? Tem uma ideia?</button>
+  </aside>
+  <div>
+    <div class="demo" id="faixaDemo">Demonstração: todos os clientes e valores são fictícios.</div>
+    <header class="topo" id="topo"></header>
+    <main id="tela" tabindex="-1"></main>
+  </div>
+</div>
+<div id="menuTema" popover></div>
+<dialog id="ficha" aria-labelledby="fichaTitulo"></dialog>
+<dialog id="confirma" aria-labelledby="confirmaTitulo"></dialog>
+<dialog id="relato" aria-labelledby="relatoTitulo"></dialog>
+<div id="avisos" role="status" aria-live="polite"></div>
+<script type="text/plain" id="amostra">
+Próximo retorno;Último contato;Nome;CPF;Matrícula;Município (convênio);Telefone;Simulação / anotação;Chip (opcional);Telefone 2 (opcional);Telefone 3 (opcional);Status (opcional)
+;;Teste Fictício 01;00000000001;7001;MUNICIPIO DE ITABUNA;85953464097;;Chip 2;;;Novo
+;;Teste Fictício 02;00000000002;7002;MUNICIPIO DE JOINVILLE;85930246633;;Chip 1;;;Refin
+;;Teste Fictício 03;00000000003;7003;MUNICÍPIO DE CHAPECO - SC;85962992312;;Chip 2;;;Atualização de simulação
+;;Teste Fictício 04;00000000004;7004;MUNICIPIO DE ARARAS - SP;85997366946;;Chip 1;;;Em negociação
+;;Teste Fictício 05;00000000005;7005;PREFEITURA MUNICIPAL DE ITAPIPOCA - CE;85916480894;;Chip 2;85919722233;85981924865;Cliente fidelizado
+15/01/2027;10/12/2026;Teste Fictício 06;00000000006;7006;MUNICIPIO DE CANINDE;85922633920;;Chip 1;;;Sem convênio
+;;Teste Fictício 07;00000000007;7007;MUNICIPIO DE ITABUNA;8588220482;;Chip 2;;;
+;;Teste Fictício 08;;7008;MUNICIPIO DE JOINVILLE;85917784483;;Chip 1;;;Novo
+;;Teste Fictício 09;00000000004;7009;MUNICÍPIO DE CHAPECO - SC;85978106871;;Chip 2;;;Novo
+;;Teste Fictício 10;0000000001;7010;MUNICIPIO DE ARARAS - SP;85938816302;;Chip 1;85915032582;85921535642;Novo
+;;Teste Fictício 11;00000000011;7011;PREFEITURA MUNICIPAL DE ITAPIPOCA - CE;85968202938;;Chip 2;;;Refin
+15/01/2027;10/12/2026;Teste Fictício 12;00000000012;7012;MUNICIPIO DE CANINDE;85966126116;;Chip 1;;;Atualização de simulação
+;;Teste Fictício 13;00000000013;7013;MUNICIPIO DE ITABUNA;85919375836;;Chip 2;;;Em negociação
+;;Teste Fictício 14;00000000014;7014;MUNICIPIO DE JOINVILLE;8522175294;;Chip 1;;;Cliente fidelizado
+;;Teste Fictício 15;00000000015;7015;MUNICÍPIO DE CHAPECO - SC;85983960310;;Chip 2;85966978001;85917933677;Sem convênio
+;;Teste Fictício 16;00000000016;7016;MUNICIPIO DE ARARAS - SP;85985893910;;Chip 1;;;
+;;Teste Fictício 17;00000000017;7017;PREFEITURA MUNICIPAL DE ITAPIPOCA - CE;85926616417;;Chip 2;;;Novo
+15/01/2027;10/12/2026;Teste Fictício 18;00000000018;7018;MUNICIPIO DE CANINDE;85939962626;;Chip 1;;;Novo
+;;Teste Fictício 19;00000000019;7019;MUNICIPIO DE ITABUNA;85994641177;;Chip 2;;;Novo
+;;Teste Fictício 20;00000000020;7020;MUNICIPIO DE JOINVILLE;85994212661;;Chip 1;85988248519;85918302983;Refin
+;;Teste Fictício 21;00000000021;7021;MUNICÍPIO DE CHAPECO - SC;8588590039;;Chip 2;;;Atualização de simulação
+;;Teste Fictício 22;00000000022;7022;MUNICIPIO DE ARARAS - SP;85963241552;;Chip 1;;;Em negociação
+;;Teste Fictício 23;00000000023;7023;PREFEITURA MUNICIPAL DE ITAPIPOCA - CE;85916655764;;Chip 2;;;Cliente fidelizado
+15/01/2027;10/12/2026;Teste Fictício 24;00000000024;7024;MUNICIPIO DE CANINDE;85939673100;;Chip 1;;;Sem convênio
+;;Teste Fictício 25;00000000025;7025;MUNICIPIO DE ITABUNA;85916252221;;Chip 2;85984714297;85927874421;
+;;Teste Fictício 26;00000000026;7026;MUNICIPIO DE JOINVILLE;85948870700;;Chip 1;;;Novo
+;;Teste Fictício 27;00000000027;7027;MUNICÍPIO DE CHAPECO - SC;85966255890;;Chip 2;;;Novo
+;;Teste Fictício 28;00000000028;7028;MUNICIPIO DE ARARAS - SP;8582569631;;Chip 1;;;Novo
+;;Teste Fictício 29;00000000029;7029;PREFEITURA MUNICIPAL DE ITAPIPOCA - CE;85925809806;;Chip 2;;;Refin
+15/01/2027;10/12/2026;Teste Fictício 30;00000000030;7030;MUNICIPIO DE CANINDE;85986626738;;Chip 1;85951403729;85985196458;Atualização de simulação
+;;Teste Fictício 31;00000000031;7031;MUNICIPIO DE ITABUNA;85934256684;;Chip 2;;;Em negociação
+;;Teste Fictício 32;00000000032;7032;MUNICIPIO DE JOINVILLE;85923831903;;Chip 1;;;Cliente fidelizado
+;;Teste Fictício 33;00000000033;7033;MUNICÍPIO DE CHAPECO - SC;85988061052;;Chip 2;;;Sem convênio
+;;Teste Fictício 34;00000000034;7034;MUNICIPIO DE ARARAS - SP;85986665755;;Chip 1;;;
+;;Teste Fictício 35;00000000035;7035;PREFEITURA MUNICIPAL DE ITAPIPOCA - CE;8523076910;;Chip 2;85935215622;85959982352;Novo
+15/01/2027;10/12/2026;Teste Fictício 36;00000000036;7036;MUNICIPIO DE CANINDE;85983517017;;Chip 1;;;Novo
+;;Teste Fictício 37;00000000037;7037;MUNICIPIO DE ITABUNA;85918427393;;Chip 2;;;Novo
+;;Teste Fictício 38;00000000038;7038;MUNICIPIO DE JOINVILLE;85985748230;;Chip 1;;;Refin
+;;Teste Fictício 39;00000000039;7039;MUNICÍPIO DE CHAPECO - SC;85917999533;;Chip 2;;;Atualização de simulação
+;;Teste Fictício 40;00000000040;7040;MUNICIPIO DE ARARAS - SP;85993082061;;Chip 1;85937643310;85976627625;Em negociação
+</script>
+<script>
+'use strict';
+const COPIA = true; // cópia de comparação: não conecta em planilha, não abre WhatsApp e usa gaveta própria no navegador (imp_)
+/* ===== Utilidades ===== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const hoje = () => iso(new Date());
+const somaDias = (dia, n) => { const d = new Date(dia + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); };
+const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const dataBr = (s) => s ? s.split('-').reverse().join('/') : '—';
+const dataIso = (s) => /^\d\d\/\d\d\/\d{4}$/.test(s) ? s.split('/').reverse().join('-') : '';
+const brl = (v, casas = 0) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: casas, minimumFractionDigits: casas });
+const semAcento = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const plural = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
+const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const guarda = {
+  ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+const DESENHOS = {
+  visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z', dia: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4',
+  base: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3.200 2.700 3.500 5.500',
+  fidel: 'M12 20S4 15 4 9.500A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.500C20 15 12 20 12 20z', metas: 'M4 20V4M4 20h16M8 15l4-4 3 3 5-7',
+  msg: 'M4 5h16v11H9l-5 4z', config: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500v-5M9 19.500v-5', lupa: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500',
+  tema: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18', mais: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', certo: 'M5 12.500l4.500 4.500L19 7.500',
+  alerta: 'M12 4l9 16H3zM12 10v4M12 17v.1', copiar: 'M9 9h11v11H9zM15 9V4H4v11h5', portal: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', tel: 'M7 3h10v18H7zM11 18h2',
+  relogio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', grade: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', tabela: 'M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14',
+};
+const ico = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DESENHOS[n]}"/></svg>`;
+
+/* ===== Regras do negócio ===== */
+const ETAPAS = ['Novo', 'Refin', 'Atualização de simulação', 'Em negociação', 'Cliente fidelizado', 'Sem convênio'];
+const STATUS = { 'nao-testado': 'Não testado', respondeu: 'Respondeu', 'sem-retorno': 'Sem retorno', inativo: 'Inativo', descartado: 'Descartado (outra pessoa)' };
+const QUARENTENA_DIAS = 45, TENTATIVAS_MAX = 2;
+const MODELOS = {
+  NOVO: { nome: 'Novo', dias: 1, textos: ['Olá {nome}, tudo bem? Aqui é {consultor}. Verifiquei uma oportunidade de nova contratação para {convenio}. Podemos falar rapidinho?', 'Oi {nome}, {consultor} falando! Temos condição de primeira contratação disponível para {convenio}. Quer que eu simule para você?'] },
+  REFIN: { nome: 'Refin', dias: 3, textos: ['Olá {nome}, {consultor} aqui! Vi que você já possui contrato ativo em {convenio} e temos opção de refinanciamento. Posso te mostrar?', 'Oi {nome}, tudo certo? {consultor} falando sobre seu refinanciamento em {convenio}. Conseguimos revisar as condições hoje?'] },
+  FOLLOW_UP: { nome: 'Follow-up', dias: 2, textos: ['Olá {nome}, passando para dar retorno sobre sua simulação em {convenio}. Ficou alguma dúvida?', 'Oi {nome}, conseguiu ver minha mensagem sobre {convenio}? Fico à disposição.'] },
+  DEVOLUTIVA: { nome: 'Devolutiva', dias: 1, textos: ['Olá {nome}, já tenho a atualização da sua simulação em {convenio}. Posso te passar agora?', 'Oi {nome}, sua proposta em {convenio} andou. Quando posso te explicar?'] },
+  ENCERRAMENTO: { nome: 'Encerramento', dias: 7, textos: ['Olá {nome}, como não consegui falar com você, vou encerrar seu atendimento por enquanto. Se precisar, é só me chamar.', 'Oi {nome}, vou deixar seu atendimento em pausa. Quando quiser retomar, me chame por aqui.'] },
+  FIDELIZADOS: { nome: 'Fidelizados', dias: 30, textos: ['Olá {nome}, obrigado pela confiança! Aqui é {consultor}. Deu tudo certo com seu contrato em {convenio}?', 'Oi {nome}, {consultor} aqui! Se conhecer alguém de {convenio} que queira simular, pode me indicar?'] },
+};
+const MINUSCULAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+const titulo = (s) => String(s).trim().toLowerCase().split(/\s+/).map((p) => MINUSCULAS.has(p) ? p : p.replace(/(^|[-'’])(\p{L})/gu, (t) => t.toUpperCase())).join(' ');
+const semUf = (s) => s.replace(/\s*-\s*[a-z]{2}\s*$/i, '');
+// Só reconhece município em nomes que começam por Prefeitura/Município de (02_DECISOES.md). Mesmos prefixos da planilha.
+function municipioDe(convenio) {
+  const m = String(convenio).trim().match(/^(?:pref(?:eitura|\.)?\s+do\s+munic[ií]pio|pref(?:eitura|\.)?(?:\s+municipal)?|munic[ií]pio)\s+d[eoa]\s+(.+)$/i);
+  return m ? titulo(semUf(m[1])) : '';
+}
+const nomeMunicipio = (s) => municipioDe(s) || titulo(semUf(String(s ?? '')));
+// "Ceara-mirim" e "Ceará-Mirim" são o mesmo lugar: vale a grafia com mais acentos.
+function juntarGrafias(lista) {
+  const certa = new Map(), acentos = (s) => s.normalize('NFD').length - s.length;
+  for (const x of lista) { const k = semAcento(x.municipio); if (k && (!certa.has(k) || acentos(x.municipio) > acentos(certa.get(k)))) certa.set(k, x.municipio); }
+  for (const x of lista) x.municipio = certa.get(semAcento(x.municipio)) || '';
+}
+function normTel(v) {
+  let t = String(v ?? '').replace(/\D/g, '');
+  if (t.length >= 12 && t.startsWith('55')) t = t.slice(2);
+  t = t.replace(/^0+/, '');
+  return t.length === 10 && /[6-9]/.test(t[2]) ? t.slice(0, 2) + '9' + t.slice(2) : t;
+}
+const telBr = (t) => t.replace(/^(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3');
+const cpfCheio = (c) => c.replace(/^(\d{3})(\d{3})(\d{3})(\d\d)$/, '$1.$2.$3-$4');
+const cpfMasc = (c) => c ? cpfCheio(c).replace(/^(\d{3})\.\d{3}\.\d{3}/, '$1.•••.•••') : 'não informado';
+
+/* ===== Dados. As telas só conhecem dados.ler / gravar / ultimos; a origem troca aqui. =====
+   Com link e chave, lê a planilha (só leitura); sem eles, demonstração. A etapa 7 põe a fila em gravar. */
+function gerarFicticios() {
+  const H = hoje(), clientes = [], vistos = new Set();
+  $('#amostra').textContent.replace(/\ufeff/g, '').trim().split(/\r?\n/).slice(1).forEach((linha, i) => {
+    const [ret, ult, nome, cpfB, matricula, convenio, t1, nota, chip, t2, t3, st] = linha.split(';').map((x) => x.trim());
+    const cpf = cpfB ? cpfB.replace(/\D/g, '').padStart(11, '0') : '';
+    const chave = cpf || matricula + convenio;
+    if (vistos.has(chave)) return; // duplicado fica de fora, como na importação
+    vistos.add(chave);
+    const n = i + 1, etapa = n === 28 ? 'VOLL' : st || 'Novo', contatado = etapa !== 'Novo' || !!ult;
+    // Um telefone repetido de propósito (26 = 2º número do 05), para mostrar o aviso.
+    const nums = [n === 26 ? '85919722233' : t1, t2, t3].map(normTel).filter(Boolean);
+    const giro = ['respondeu', 'sem-retorno', 'nao-testado'];
+    const telefones = nums.map((numero, k) => ({ numero, status: !contatado ? 'nao-testado' : k === 0 ? (nums.length > 1 && n % 2 ? 'inativo' : giro[n % 2]) : k === 1 ? giro[n % 2 ? 0 : 2] : n % 2 ? 'descartado' : 'nao-testado' }));
+    const venc = etapa === 'Cliente fidelizado' ? 30 - n % 30 : [-3, 0, 4, -1, 6, 0, 9][n % 7];
+    clientes.push({
+      id: 'c' + n, nome, cpf, matricula, convenio, municipio: municipioDe(convenio), etapa, chip, telefones,
+      principal: Math.max(0, telefones.findIndex((t) => t.status === 'respondeu')),
+      proximoRetorno: ret ? dataIso(ret) : contatado ? somaDias(H, venc) : '',
+      ultimoContato: ult ? dataIso(ult) : contatado ? somaDias(H, -(4 + n % 9)) : '',
+      tentativas: contatado ? n % 2 : 0, quarentenaAte: n === 21 ? somaDias(H, 20) : '',
+      margem: 180 + n * 37 % 620, margemCartao: n % 3 ? 60 + n * 11 % 140 : 0, valor: 4000 + n * 1370 % 21000,
+      margemEm: contatado ? somaDias(H, -(10 + n)) : '', anotacao: nota || (etapa === 'Em negociação' ? 'Aguardando documento (exemplo fictício).' : ''),
+      feitoEm: '', indicacoes: n % 9 === 5 ? 1 : 0, pediuEm: '',
+    });
+  });
+  const convenios = [...new Set(clientes.map((c) => c.convenio))].map((nome, i) => ({ id: 'v' + i, nome, municipio: municipioDe(nome), chave: palavraChave(nome), status: i === 5 ? 'IMPLANTAÇÃO' : 'ATIVO', link: '', regras: '' }));
+  const vendas = [], fieis = clientes.filter((c) => c.etapa === 'Cliente fidelizado');
+  for (let m = 5; m >= 0; m--) for (let k = 0; k < 9; k++) {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - m); d.setDate(2 + k * 3);
+    if (iso(d) > H) continue;
+    const c = m === 0 && k < fieis.length ? fieis[k] : null, v = convenios[(k * 2 + m) % convenios.length];
+    vendas.push({ id: `s${m}${k}`, clienteId: c ? c.id : '', cliente: c ? c.nome : `Venda fictícia ${m}${k}`, convenio: c ? c.convenio : v.nome, data: iso(d), valor: 9000 + (k * 4100 + (5 - m) * 1900) % 17000, produto: k % 2 ? 'Refin' : 'Empréstimo' });
+  }
+  return { clientes, convenios, vendas, config: { metas: {}, metaPadrao: 200000, comissao: null, campanha: { taxa: '', inicio: '', fim: '' }, mensagens: Object.fromEntries(Object.entries(MODELOS).map(([k, m]) => [k, [...m.textos]])) }, lidoEm: new Date().toISOString() };
+}
+const COL = (letras) => [...letras].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1;
+const vNum = (v) => typeof v === 'number' ? v : numero(v);
+const vData = (v) => { const s = String(v ?? '').trim(); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : dataIso(s); };
+const chaveTexto = (v) => semAcento(v).replace(/[^a-z0-9]+/g, ' ').trim();
+const ETAPA_DE = { 'novo cliente': 'Novo', 'novos clientes': 'Novo', refinanciamento: 'Refin', 'atualizacao de simulacoes': 'Atualização de simulação', fidelizado: 'Cliente fidelizado', 'clientes fidelizados': 'Cliente fidelizado', ...Object.fromEntries(ETAPAS.map((e) => [chaveTexto(e), e])) };
+function statusTel(v) { const k = chaveTexto(v); return !k ? 'nao-testado' : k.startsWith('descartado') || k.includes('outra pessoa') ? 'descartado' : Object.keys(STATUS).find((s) => chaveTexto(STATUS[s]) === k); }
+// Acha a linha de títulos nas 10 primeiras; as colunas são as de 03_PLANILHA_ESTRUTURA.md.
+const linhaTitulos = (g, serve) => (g || []).slice(0, 10).findIndex((l) => serve(l.map(chaveTexto)));
+const codigo = (s) => { let n = 2166136261; for (const x of s) n = Math.imul(n ^ x.codePointAt(0), 16777619) >>> 0; return 'k' + n.toString(36); };
+function converterPlanilha(guias, cfg = {}) {
+  const usados = new Set(), idDe = (...p) => { let k = codigo(p.join('|')), n = 1; const base = k; while (usados.has(k)) k = base + '_' + ++n; usados.add(k); return k; };
+  const avisos = [], H = hoje(), g = guias.CLIENTES, t = linhaTitulos(g, (l) => /^nome( do cliente)?$/.test(l[COL('E')]) && l[COL('F')] === 'cpf');
+  if (t < 0) throw { motivo: 'estrutura' };
+  const conf = { linhas: 0, semDados: 0, statusEstranho: 0 }, clientes = [];
+  g.slice(t + 1).forEach((l, i) => {
+    const x = (c) => l[COL(c)] ?? '', txt = (c) => String(x(c)).trim();
+    if (!txt('E') && !txt('F')) return;
+    conf.linhas++;
+    const telefones = [['M', 'N'], ['O', 'P'], ['Q', 'R']].map(([n, s]) => { const st = statusTel(x(s)); if (!st) conf.statusEstranho++; return { numero: normTel(x(n)), status: st || 'nao-testado', col: n }; }).filter((n) => n.numero);
+    if (!txt('E') || (!txt('F') && !txt('G') && !telefones.length)) return conf.semDados++; // texto solto, como o de encerramento
+    const p = txt('S'), dig = p.replace(/\D/g, ''), col = { 1: 'M', 2: 'O', 3: 'Q' }[dig];
+    let principal = telefones.findIndex((n) => col ? n.col === col : dig.length > 7 && n.numero === normTel(dig));
+    if (principal < 0) principal = Math.max(0, telefones.findIndex(telUtil));
+    const cpf = txt('F').replace(/\D/g, ''), ult = vData(x('C')), ret = vData(x('B')), link = linkSeguro(txt('AH'));
+    clientes.push({ id: idDe(cpf && cpf.padStart(11, '0'), txt('G'), txt('H'), txt('E')), nome: txt('E'), cpf: cpf && cpf.padStart(11, '0'), matricula: txt('G'), convenio: txt('H'), municipio: nomeMunicipio(txt('I')) || municipioDe(txt('H')), etapa: ETAPA_DE[chaveTexto(x('D'))] || txt('D') || 'Novo', chip: /[12]/.test(txt('L')) ? 'Chip ' + txt('L').match(/[12]/)[0] : '', telefones, principal, proximoRetorno: ret, ultimoContato: ult, tentativas: vNum(x('V')), quarentenaAte: vData(x('AA')), margem: vNum(x('W')), margemCartao: vNum(x('X')), valor: vNum(x('Y')), margemEm: vData(x('AE')), anotacao: txt('Z'), resultado: txt('AM'), link, feitoEm: ult === H && !(ret && ret <= H) ? H : '', indicacoes: 0, pediuEm: '' });
+  });
+  const gc = guias['CONVÊNIOS'], tc = linhaTitulos(gc, (l) => l[0] === 'convenio' && l[COL('C')] === 'status'), convenios = [];
+  if (tc < 0) avisos.push('não reconheci a guia CONVÊNIOS');
+  else { const cl = gc[tc].findIndex((v) => /^(link|portal)/.test(chaveTexto(v))); gc.slice(tc + 1).forEach((l, i) => { const x = (c) => String(l[COL(c)] ?? '').trim(), nome = x('AA') || x('A'); if (nome) convenios.push({ id: 'v' + i, nome, municipio: municipioDe(nome), chave: x('U').toUpperCase(), status: x('C').toUpperCase(), link: cl >= 0 && linkSeguro(String(l[cl])) || clientes.find((c) => c.convenio === nome && c.link)?.link || '', regras: x('B') }); }); }
+  const gv = guias.VENDAS, acha = (l, re) => l.findIndex((c) => re.test(c)), vendas = [];
+  const tv = linhaTitulos(gv, (l) => acha(l, /^data/) >= 0 && acha(l, /^valor/) >= 0 && acha(l, /^convenio/) >= 0);
+  if (tv < 0) avisos.push('não reconheci a tabela de VENDAS, por isso os valores de venda aparecem zerados');
+  else {
+    const l0 = gv[tv].map(chaveTexto), [cd, cv, cc, cn, cp, cf] = [/^data/, /^valor/, /^convenio/, /^(cliente|nome)/, /^(produto|tipo)/, /^cpf/].map((re) => acha(l0, re));
+    gv.slice(tv + 1).forEach((l, i) => { const data = vData(l[cd]), valor = vNum(l[cv]), nome = String(l[cn] ?? '').trim(), cpf = String(l[cf] ?? '').replace(/\D/g, ''); if (data && valor > 0) vendas.push({ id: 's' + i, data, valor, cliente: nome, convenio: String(l[cc] ?? '').trim(), produto: String(l[cp] ?? ''), clienteId: clientes.find((c) => cpf ? c.cpf === cpf.padStart(11, '0') : nome && semAcento(c.nome) === semAcento(nome))?.id || '' }); });
+  }
+  const metas = Object.fromEntries((cfg.metas || []).filter((m) => m.valor > 0).map((m) => [m.mes, m.valor])), camp = cfg.campanha || {};
+  if (!Object.keys(metas).length) avisos.push('nenhuma meta cadastrada; cadastre em Configurações, Meta mensal');
+  juntarGrafias([...clientes, ...convenios]);
+  const com = cfg.comissao && typeof cfg.comissao === 'object' ? cfg.comissao : {}, ouNada = (v) => typeof v === 'number' ? v : null;
+  if (conf.statusEstranho) avisos.push(plural(conf.statusEstranho, 'telefone está', 'telefones estão') + ' com status que não conheço');
+  return { clientes, convenios, vendas, avisos, conf, config: { metas, metaPadrao: 0, comissao: { taxa: ouNada(com.taxa), total: ouNada(com.total) }, campanha: { taxa: vNum(camp.taxa || 0) || '', inicio: vData(camp.inicio), fim: vData(camp.fim) }, mensagens: Object.fromEntries(Object.entries(MODELOS).map(([k, m]) => [k, [...m.textos]])) }, lidoEm: new Date().toISOString() };
+}
+const MOTIVOS = { chave: 'A chave não confere. Copie de novo a chave da planilha.', 'nao-e-teste': 'Esta planilha não é de teste. O nome dela precisa ter a palavra TESTE.', estrutura: 'Li a planilha, mas não reconheci a guia CLIENTES.', falha: 'O script da planilha deu erro.', fila: 'A guia ATUALIZAÇÕES DO SITE não existe ou está sem os títulos esperados.', rede: 'Não consegui falar com a planilha. Confira a internet, o link e se o acesso do script está como "Qualquer pessoa".' };
+async function pedir(acao, extra = {}) {
+  let ret;
+  // A chave vai no corpo, nunca no endereço.
+  try { ret = await (await fetch(pref.link, { method: 'POST', body: JSON.stringify({ chave: pref.chave, acao, ...extra }), signal: AbortSignal.timeout(acao === 'aplicar' ? 330000 : 60000) })).json(); } catch { throw { motivo: 'rede' }; }
+  if (!ret.ok) throw { motivo: ret.erro };
+  return ret;
+}
+/* Fila de envio: fica no navegador até a planilha confirmar que recebeu. Relê sempre, por causa de outra aba aberta. */
+const fila = {
+  ler: () => guarda.ler('imp_fila') || [],
+  // Uma ação nova encerra o desfazer da anterior: solta o que estava seguro, para sair na ordem.
+  por(itens) { return guarda.gravar('imp_fila', [...fila.ler().map((i) => ({ ...i, segura: 0 })), ...itens]); },
+  tirar(ids) { return guarda.gravar('imp_fila', fila.ler().filter((i) => !ids.includes(i.id))); },
+};
+const ROTULO_STATUS = { ...STATUS, descartado: 'Descartado' };
+const alvoDe = (c) => ({ cpf: c.cpf, matricula: c.matricula, convenio: c.convenio, nome: c.nome });
+// Cada número fica na sua coluna da planilha (col: M, O ou Q), mesmo com buraco no meio.
+const COLS_TEL = ['M', 'O', 'Q'];
+const marcarColunas = (tels) => { for (const t of tels) t.col ||= COLS_TEL.find((k) => !tels.some((x) => x.col === k)); return tels; };
+function camposDe(c) {
+  const tels = marcarColunas(c.telefones.map((t) => ({ ...t }))), p = tels[c.principal];
+  const o = { proximoRetorno: c.proximoRetorno, ultimoContato: c.ultimoContato, etapa: c.etapa, chip: c.chip, principal: p ? 'Tel' + (COLS_TEL.indexOf(p.col) + 1) : '', tentativas: c.tentativas, margem: c.margem, margemCartao: c.margemCartao, valor: c.valor, anotacao: c.anotacao, quarentenaAte: c.quarentenaAte, margemEm: c.margemEm, resultado: c.resultado || '' };
+  for (const [i, k] of COLS_TEL.entries()) { const t = tels.find((x) => x.col === k); o['tel' + (i + 1)] = t?.numero || ''; o['status' + (i + 1)] = t ? ROTULO_STATUS[t.status] : ''; }
+  return o;
+}
+// Compara o antes e o depois e devolve só o que mudou, já no formato da fila.
+function diferencas(a, d) {
+  const itens = [], poe = (acao, x) => itens.push({ id: crypto.randomUUID(), quando: new Date().toISOString(), acao, ...x }), igual = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const antes = new Map(a.clientes.map((c) => [c.id, c]));
+  for (const c of d.clientes) {
+    const v = antes.get(c.id);
+    if (v && igual(v, c)) continue;
+    const novo = camposDe(c), velho = v ? camposDe(v) : {}, campos = Object.fromEntries(Object.entries(novo).filter(([k, x]) => x !== velho[k]));
+    if (!v) poe('novo-cliente', { cliente: c.nome, campos: { ...alvoDe(c), ...(c.municipio && { municipio: c.municipio }), ...(c.origem && { origem: c.origem }), ...Object.fromEntries(Object.entries(novo).filter(([, x]) => x !== '' && x !== 0)) } });
+    else if (Object.keys(campos).length) poe('cliente', { cliente: c.nome, alvo: alvoDe(v), campos });
+    for (const t of v?.telefones || []) {
+      const agora = c.telefones.find((x) => x.numero === t.numero);
+      if (t.status !== 'descartado' && agora?.status === 'descartado') poe('descartado', { cliente: c.nome, alvo: alvoDe(v), telefone: t.numero, motivo: 'Outra pessoa', data: hoje() });
+      else if (!agora && t.status !== 'descartado') poe('descartado', { cliente: c.nome, alvo: alvoDe(v), telefone: t.numero, motivo: 'Removido', data: hoje() });
+    }
+  }
+  const vendas = new Set(a.vendas.map((v) => v.id));
+  for (const v of d.vendas) if (!vendas.has(v.id)) { const c = d.clientes.find((x) => x.id === v.clienteId); poe('venda', { cliente: v.cliente, alvo: alvoDe(c), telefone: telAtual(c)?.numero || '', data: v.data, valor: v.valor, produto: v.produto }); }
+  // A venda (ou o descarte) leva junto a mudança do cliente: na planilha entram as duas ou nenhuma.
+  for (const i of itens.filter((x) => x.acao === 'cliente')) {
+    const par = itens.find((x) => x.acao === 'venda' && igual(x.alvo, i.alvo)) || itens.find((x) => x.acao === 'descartado' && igual(x.alvo, i.alvo));
+    if (par) { par.campos = i.campos; itens.splice(itens.indexOf(i), 1); }
+  }
+  for (const v of d.convenios) if (!a.convenios.some((x) => x.id === v.id && igual(x, v))) poe('convenio', { nome: v.nome, status: v.status, chave: v.chave, link: v.link, regras: v.regras });
+  for (const [mes, valor] of Object.entries(d.config.metas)) if (a.config.metas[mes] !== valor) poe('meta', { mes, valor });
+  if (!igual(a.config.campanha, d.config.campanha)) poe('campanha', d.config.campanha);
+  return itens;
+}
+const dados = {
+  get demo() { return COPIA || S.demo || !(pref.link && pref.chave); },
+  async ler() {
+    if (this.demo) { await new Promise((r) => setTimeout(r, 600)); return gerarFicticios(); }
+    const ret = await pedir('ler'), novo = converterPlanilha(ret.guias, ret.config), velho = this.ultimos();
+    if (velho) { // o que não tem coluna na planilha continua só neste navegador
+      const m = new Map(velho.clientes.map((c) => [c.id, c]));
+      for (const c of novo.clientes) { const v = m.get(c.id); if (v) Object.assign(c, { indicacoes: v.indicacoes, pediuEm: v.pediuEm, simulacao: v.simulacao }); }
+      novo.config.mensagens = velho.config.mensagens; novo.dia = velho.dia;
+    }
+    return novo;
+  },
+  // Demonstração e planilha nunca se misturam: cada uma tem a sua gaveta.
+  get gaveta() { return this.demo ? 'imp_dados' : 'imp_planilha'; },
+  ultimos() { return guarda.ler(this.gaveta); },
+  // shortcut: guarda tudo no navegador (limite ~5 MB, uns 8 mil clientes); acima disso, trocar por IndexedDB.
+  guardar(d) { sombra = JSON.stringify(d); return guarda.gravar(this.gaveta, d); },
+  // Põe na fila o que mudou. segura: tempo do desfazer, para nada desfeito chegar à planilha.
+  gravar(segura = 0) {
+    let ok = true; S.novos = [];
+    if (!this.demo) {
+      const itens = diferencas(JSON.parse(sombra), S.d).map((i) => ({ ...i, segura: segura && Date.now() + segura }));
+      ok = fila.por(itens); S.novos = itens.map((i) => i.id); agendarEnvio(segura + 50);
+    }
+    return this.guardar(S.d) && ok;
+  },
+};
+let sombra = 'null', relogioEnvio, enviando = null;
+function agendarEnvio(ms) { clearTimeout(relogioEnvio); relogioEnvio = setTimeout(() => enviarFila().catch(() => agendarEnvio(60000)), ms); }
+// Um envio por vez. Só sai da fila o que a planilha confirmou; repetir é seguro, porque ela confere o ID.
+function enviarFila() {
+  return enviando ??= (async () => {
+    await null; // sem isto, com a fila vazia o finally roda antes da atribuição e trava os próximos envios
+    try {
+      for (let lote; !dados.demo && (lote = fila.ler().filter((i) => !(i.segura > Date.now())).slice(0, 50)).length;) {
+        const { aceitos } = await pedir('enviar', { itens: lote.map(({ segura, ...i }) => i) });
+        if (!lote.some((i) => aceitos.includes(i.id)) || !fila.tirar(aceitos)) throw { motivo: 'falha' };
+        mostrarPendentes();
+      }
+      S.falhouEnvio = false;
+    } catch (e) {
+      if (!S.falhouEnvio) avisar('O envio não chegou à planilha. As mudanças estão guardadas aqui e vou tentar de novo. ' + (MOTIVOS[e?.motivo] || ''), { falha: true });
+      S.falhouEnvio = true; throw e;
+    } finally { enviando = null; mostrarPendentes(); }
+  })();
+}
+addEventListener('online', () => agendarEnvio(500));
+function mostrarPendentes() {
+  const n = dados.demo ? 0 : fila.ler().length, el = $('#pendentes'), a = S.falhas.length + S.erros.length;
+  el.hidden = !n; el.textContent = plural(n, 'envio pendente', 'envios pendentes'); $('#verAvisos').hidden = !a; $('#verAvisos').textContent = plural(a, 'aviso', 'avisos');
+}
+// Mudanças antigas podem ter o texto cru do Google, em outra língua.
+const motivoClaro = (m) => /validaci|valida[cç][aã]o de dados|data validation|infring|violat|introdu[cz]/i.test(m) ? 'um dos valores não está na lista aceita pela coluna' : String(m);
+const NOMES_ACAO = { cliente: 'mudança no cliente', 'novo-cliente': 'cliente novo', descartado: 'telefone descartado', venda: 'venda', campanha: 'campanha', meta: 'meta', convenio: 'convênio' };
+const relatoFalha = (f) => `Uma mudança (${NOMES_ACAO[f.acao] || f.acao}) não entrou na planilha: ${motivoClaro(f.motivo).replace(/não aceita "[^"]*".*/, 'não aceita o valor enviado').replace(/não tem "[^"]*"/, 'não tem o valor enviado')}.`;
+// Envia, aplica na base e só então lê, para a tela não voltar no tempo.
+async function sincronizar() {
+  const lugarAtual = () => dados.demo + pref.link, onde = lugarAtual();
+  if (!dados.demo) {
+    await enviarFila();
+    let ret; do ret = await pedir('aplicar'); while (ret.resta);
+    if (onde !== lugarAtual()) return false;
+    const falhas = ret.falhas || ret.erros || [], novas = falhas.filter((f) => !S.falhas.some((x) => x.id === f.id));
+    S.falhas = falhas;
+    if (novas.length) { const f = novas[0]; avisar(`${f.cliente || NOMES_ACAO[f.acao] || f.acao}: ${motivoClaro(f.motivo)}. A mudança NÃO entrou na planilha.${novas.length > 1 ? ` E mais ${novas.length - 1}.` : ''} Toque em “avisos”, no topo, para resolver.`, { erro: true, relato: relatoFalha(f) }); }
+    mostrarPendentes();
+  }
+  const antes = sombra, novo = await dados.ler();
+  // Trocou de planilha, ou mudou algo enquanto lia: esta leitura já nasceu velha.
+  if (onde !== lugarAtual() || (!dados.demo && S.d && (sombra !== antes || fila.ler().length || $('#confirma[open]')))) return false;
+  S.d = novo; S.erros = []; if (!dados.guardar(novo)) avisar('Não consegui guardar os dados neste navegador. O sistema funciona, mas vai ler a planilha toda vez.', { falha: true });
+  mostrarPendentes(); return true;
+}
+function palavraChave(nome) {
+  return semAcento(nome).replace(/^.*?(?:prefeitura(?: municipal)?|municipio|governo(?: do estado)?|estado)\s+d[eoa]\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/ [a-z]{2}$/, '').toUpperCase();
+}
+
+/* ===== Estado e preferências ===== */
+const TEMAS = { petroleo: 'Verde petróleo', dark: 'Dark colorido', azul: 'Dark azul', mono: 'Mono claro' };
+const pref = Object.assign({ nome: '', foto: '', link: '', chave: '', tema: 'petroleo', abriuEm: '' }, guarda.ler('imp_pref'));
+if (!TEMAS[pref.tema]) pref.tema = 'petroleo';
+const salvarPref = () => guarda.gravar('imp_pref', pref);
+const S = { d: null, estado: 'carregando', aba: 'visao', demo: false, falhas: [], erros: [] };
+
+/* ===== Temas ===== */
+const previaTemas = () => `<div class="temas" role="group" aria-label="Tema de cores">${Object.entries(TEMAS).map(([k, n]) =>
+  `<button type="button" class="tema" data-a="tema" data-v="${k}" aria-pressed="${pref.tema === k}"><span class="mini" data-tema="${k}"><span class="l"><i></i></span><span class="c"><i></i><i></i></span></span>${n}</button>`).join('')}</div>`;
+function trocarTema(tema, x, y) {
+  const aplicar = () => { document.documentElement.dataset.tema = tema; $$('[data-a=tema]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === tema)); };
+  pref.tema = tema; salvarPref();
+  if (reduzido()) return aplicar();
+  if (!document.startViewTransition) { aplicar(); document.body.animate({ opacity: [.35, 1] }, 220); return; }
+  const raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(aplicar).ready.then(() => document.documentElement.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] }, { duration: 420, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+}
+
+/* ===== Menu, topo e troca de tela ===== */
+const ABAS = [['visao', 'Visão geral', 'Geral'], ['dia', 'Meu dia', 'Meu dia'], ['base', 'Base de clientes', 'Base'], ['fidel', 'Fidelizados', 'Fiéis'], ['metas', 'Metas e vendas', 'Metas'], ['msg', 'Mensagens', 'Textos'], ['config', 'Configurações', 'Ajustes']];
+const telas = {};
+const iniciais = (n) => (String(n).trim().split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join('') || '?').toUpperCase();
+const fotoHtml = () => pref.foto ? `<img src="${esc(pref.foto)}" alt="">` : pref.nome ? esc(iniciais(pref.nome)) : ico('base');
+function montarMenu() {
+  $('#menu').innerHTML = `<span class="pilula" id="pilula"></span>` + ABAS.map(([k, n, curto]) =>
+    `<button type="button" data-a="aba" data-v="${k}" aria-label="${n}" style="--area:var(--area-${k})" ${k === 'config' ? 'class="rodape"' : ''}>${ico(k)}<span class="longo">${n}</span><span class="curto">${curto}</span><span class="conta" data-conta="${k}"></span></button>`).join('');
+  $('#topo').innerHTML = `<h1 id="tituloTela"></h1>
+    <label class="busca"><span class="so-leitor">Buscar cliente, CPF ou município</span>${ico('lupa')}<input id="buscaTopo" type="search" data-i="buscaTopo" placeholder="Cliente, CPF ou município" autocomplete="off"></label>
+    <span id="topoExtra" class="linha"></span>
+    <button type="button" class="btn icone" id="btnTema" data-a="menuTema" aria-label="Mudar tema" title="Mudar tema">${ico('tema')}</button>
+    <button type="button" class="avatar" id="foto" data-a="aba" data-v="config" aria-label="Seu perfil" title="Seu perfil"></button>`;
+}
+function posicionarPilula() {
+  const b = $('#menu [aria-current]'), p = $('#pilula');
+  if (!b || !b.offsetWidth) return;
+  p.style.cssText = `--area:var(--area-${S.aba});width:${b.offsetWidth}px;transform:translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+}
+function desenhar() {
+  const foco = document.activeElement, idFoco = foco && foco !== document.body && $('#tela').contains(foco) && (foco.id ? '#' + CSS.escape(foco.id) : foco.dataset.id ? `[data-a="${foco.dataset.a}"][data-id="${foco.dataset.id}"]` : foco.dataset.v ? `[data-a="${foco.dataset.a}"][data-v="${foco.dataset.v}"]` : 'main');
+  $$('#menu [data-a=aba]').forEach((b) => b.dataset.v === S.aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const nome = ABAS.find((a) => a[0] === S.aba)[1];
+  $('#tituloTela').textContent = nome; document.title = nome + ' · Consignado na Nuvem';
+  $('#foto').innerHTML = fotoHtml();
+  $('#tela').innerHTML = S.d ? telas[S.aba]() : S.estado === 'erro' ? htmlErro() : htmlOssos();
+  posicionarPilula();
+  if (idFoco) ($('#tela ' + idFoco) || $('#tela')).focus({ preventScroll: true });
+}
+function irPara(aba) { S.aba = aba; S.foco = null; desenhar(); scrollTo(0, 0); }
+
+/* ===== Eventos: um ouvinte só, por data-a (clique), data-m (mudança) e data-i (digitação) ===== */
+const acoes = {
+  aba: (b) => irPara(b.dataset.v),
+  tema(b, ev) { const r = b.getBoundingClientRect(); trocarTema(b.dataset.v, ev.clientX || r.left + r.width / 2, ev.clientY || r.top + r.height / 2); },
+  menuTema(b) {
+    const m = $('#menuTema'), r = b.getBoundingClientRect();
+    m.innerHTML = `<h2 style="margin-bottom:10px">Tema</h2>${previaTemas()}`;
+    m.style.top = r.bottom + 8 + 'px'; m.style.left = Math.max(8, Math.min(r.right - 310, innerWidth - 318)) + 'px';
+    m.togglePopover();
+  },
+};
+const mudancas = {}, digitacoes = {};
+document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (b && acoes[b.dataset.a]) acoes[b.dataset.a](b, ev); });
+document.addEventListener('change', (ev) => { const f = mudancas[ev.target.dataset.m]; if (f) f(ev.target, ev); });
+document.addEventListener('input', (ev) => { $$('#erroForm,#erroConexao,#erroRelato').forEach((e) => { e.textContent = ''; }); const f = digitacoes[ev.target.dataset.i]; if (f) f(ev.target, ev); });
+addEventListener('resize', posicionarPilula);
+
+/* ===== Avisos, confirmação e desfazer ===== */
+const noTopo = () => $('#relato[open]') || $('#confirma[open]') || $('#ficha[open]') || document.body;
+let avisoDesfazer = null;
+// falha: problema do sistema (não de preenchimento); fica guardado no painel de avisos.
+function avisar(texto, { erro = false, falha = false, desfazer = null, relato = texto } = {}) {
+  erro ||= falha;
+  if (falha) { S.erros = [{ texto, relato, hora: new Date().toLocaleTimeString('pt-BR', { timeStyle: 'short' }) }, ...S.erros.filter((x) => x.texto !== texto)].slice(0, 10); mostrarPendentes(); }
+  const el = document.createElement('div');
+  el.className = 'aviso' + (erro ? ' erro' : ''); if (erro) el.setAttribute('role', 'alert');
+  el.innerHTML = `${ico(erro ? 'alerta' : 'certo')}<span>${esc(texto)}</span>`;
+  const sair = () => { el.remove(); if (avisoDesfazer === el) avisoDesfazer = null; };
+  const sumir = () => el.matches(':hover,:focus-within') ? setTimeout(sumir, 1500) : sair(); // não some enquanto a pessoa lê ou usa
+  if (desfazer) {
+    const b = document.createElement('button'); b.className = 'btn peq'; b.textContent = 'Desfazer'; b.onclick = () => { sair(); desfazer(); }; el.append(b); avisoDesfazer = el;
+  }
+  if (erro) {
+    $$('#avisos .erro').forEach((x) => x.remove()); // no máximo um erro na tela
+    const b = document.createElement('button'); b.className = 'btn peq icone fechar'; b.setAttribute('aria-label', 'Fechar aviso'); b.innerHTML = ico('x'); b.onclick = sair;
+    const c = document.createElement('button'); c.className = 'btn peq relatar'; c.textContent = 'Relatar este erro'; c.onclick = () => { sair(); abrirRelato(relato); }; el.append(b, c);
+    setTimeout(sumir, 8000);
+  } else setTimeout(sair, desfazer ? 5000 : 3000);
+  // Com a ficha aberta, o navegador bloqueia o que está fora dela: o aviso precisa morar dentro.
+  noTopo().append($('#avisos')); $('#avisos').append(el);
+}
+const htmlAvisos = () => cabecalho('Avisos') + (S.falhas.length ? `<section class="secao"><h2>Mudanças que não entraram na planilha</h2>${S.falhas.map((f, i) => `<div class="aviso-alerta pilha" style="gap:10px"><p><b>${esc(f.cliente || titulo(NOMES_ACAO[f.acao] || f.acao))}</b> (${esc(NOMES_ACAO[f.acao] || f.acao)}): ${esc(motivoClaro(f.motivo))}.</p><p class="peq">Esta mudança NÃO entrou.${f.repetir === false ? ' Confira na planilha antes de fazer de novo.' : ''}</p><div class="linha">${f.id ? (f.repetir === false ? '' : `<button class="btn peq" data-a="resolverFalha" data-v="tentar" data-id="${esc(f.id)}">Tentar de novo</button>`) + `<button class="btn peq" data-a="resolverFalha" data-v="descartar" data-id="${esc(f.id)}">Descartar esta mudança</button>` : ''}<button class="btn peq" data-a="relatarItem" data-v="falhas" data-n="${i}">Relatar este erro</button></div></div>`).join('')}</section>` : '')
+  + (S.erros.length ? `<section class="secao"><h2>Erros recentes</h2>${S.erros.map((e, i) => `<div class="nota pilha" style="gap:8px"><p><span class="num">${e.hora}</span> ${esc(e.texto)}</p><div><button class="btn peq" data-a="relatarItem" data-v="erros" data-n="${i}">Relatar este erro</button></div></div>`).join('')}<div><button class="btn" data-a="limparErros">Limpar erros recentes</button></div></section>` : '')
+  + (S.falhas.length + S.erros.length ? '' : '<section class="secao"><p class="fraco">Nenhum aviso.</p></section>');
+function gravar(segura) {
+  avisoDesfazer?.remove(); avisoDesfazer = null; // desfazer uma ação antiga apagaria esta
+  const ok = dados.gravar(segura); mostrarPendentes();
+  if (!ok) avisar('Não consegui salvar neste navegador. O espaço pode ter acabado ou a gravação está bloqueada.', { falha: true });
+}
+function comDesfazer(texto, mudar) {
+  const antes = JSON.stringify(S.d);
+  mudar(); gravar(5000); atualizar();
+  const ids = S.novos;
+  avisar(texto, { desfazer: () => { fila.tirar(ids); S.d = JSON.parse(antes); dados.guardar(S.d); atualizar(); mostrarPendentes(); avisar('Desfeito.'); } });
+}
+function confirmar({ titulo: t, texto, botao }) {
+  const d = $('#confirma');
+  d.innerHTML = `<form method="dialog" class="pilha"><h2 id="confirmaTitulo">${esc(t)}</h2><p>${esc(texto)}</p><div class="linha" style="justify-content:flex-end"><button class="btn" value="nao" autofocus>Cancelar</button><button class="btn perigo" value="sim">${esc(botao)}</button></div></form>`;
+  // Clicar fora vale como cancelar: aberta, a janela bloqueia tudo o que está atrás.
+  d.onclick = (ev) => { const r = d.getBoundingClientRect(); if (ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom)) d.close(); };
+  d.onkeydown = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); d.close(); } };
+  d.returnValue = ''; d.showModal();
+  return new Promise((r) => d.addEventListener('close', () => { noTopo().append($('#avisos')); r(d.returnValue === 'sim'); }, { once: true }));
+}
+function faixa() {
+  $('#faixaDemo').textContent = dados.demo ? 'Demonstração: todos os clientes e valores são fictícios.' : 'Planilha de teste.' + (S.d?.avisos.length ? ' Atenção: ' + S.d.avisos.join('; ') + '.' : '');
+}
+function atualizar() { faixa(); indexarTelefones(); desenhar(); contadores(); if ($('#ficha').open && S.ficha) desenharFicha(); }
+
+/* ===== Leituras prontas para as telas ===== */
+let donosTel = new Map();
+function indexarTelefones() {
+  donosTel = new Map();
+  for (const c of S.d.clientes) for (const t of new Set(c.telefones.map((x) => x.numero))) donosTel.has(t) ? donosTel.get(t).push(c) : donosTel.set(t, [c]);
+}
+const repetidos = (c) => c.telefones.flatMap((t) => (donosTel.get(t.numero) || []).filter((o) => o.id !== c.id).map((o) => ({ numero: t.numero, nome: o.nome })));
+const cliente = (id) => S.d.clientes.find((c) => c.id === id);
+const convenioDe = (c) => S.d.convenios.find((v) => v.nome === c.convenio);
+const lugarVenda = (nome) => S.d.convenios.find((v) => v.nome === nome)?.municipio || municipioDe(nome);
+// Só para as mensagens: a data da lista ("Morada Nova 23/12") é interna e não vai para o cliente.
+const lugar = (c) => (c.municipio || c.convenio || 'Sem convênio').replace(/\s+\d{1,2}\/\d{1,2}(\/\d{2,4})?$/, '');
+const fiel = (c) => c.etapa === 'Cliente fidelizado';
+const telUtil = (t) => t && t.status !== 'descartado' && t.status !== 'inativo';
+const telAtual = (c) => telUtil(c.telefones[c.principal]) ? c.telefones[c.principal] : null;
+const emQuarentena = (c) => c.quarentenaAte > hoje();
+function situacao(c) {
+  if (['sem interesse', 'descartado'].includes(chaveTexto(c.etapa))) return 'fora';
+  if (emQuarentena(c)) return 'quarentena';
+  if (c.feitoEm === hoje()) return 'feito';
+  if (c.proximoRetorno && c.proximoRetorno < hoje()) return 'atrasado';
+  if (c.proximoRetorno === hoje()) return 'hoje';
+  if (c.proximoRetorno) return 'agendado';
+  if (fiel(c)) return 'fechado';
+  return c.etapa === 'Em negociação' ? 'analise' : c.ultimoContato ? 'sem-data' : 'novo';
+}
+const SITUACOES = { atrasado: 'Atrasado', hoje: 'Retorno hoje', analise: 'Em análise', novo: 'Novo', 'sem-data': 'Sem data de retorno', agendado: 'Agendado', quarentena: 'Em quarentena', feito: 'Feito hoje', fechado: 'Fechado', fora: 'Fora da fila' };
+const ORDEM = Object.keys(SITUACOES);
+const selo = (c) => { const s = situacao(c); return `<span class="selo ${s === 'atrasado' ? 'alerta' : ''}">${s === 'atrasado' ? ico('alerta').replace('<svg', '<svg style="width:13px;height:13px"') : ''}${SITUACOES[s]}${s === 'atrasado' ? ` há ${plural(diasEntre(c.proximoRetorno, hoje()), 'dia', 'dias')}` : ''}</span>`; };
+const doChip = (c) => !S.chip || c.chip === S.chip;
+const naFila = (c) => ORDEM.indexOf(situacao(c)) < 5 && telAtual(c) && convenioDe(c)?.status !== 'INATIVO' && (!S.chip || chipDe(c) === S.chip);
+const elegiveis = () => S.d.clientes.filter(naFila);
+
+/* ===== Meu dia: cota por chip. A data da planilha é só a mínima; quem não cabe hoje continua na vez para os próximos dias. ===== */
+const COTA_CHIP = 20, COTA_VIRGENS = 10, COTA_INDICACOES = 2, CHIPS = ['Chip 1', 'Chip 2'];
+const POSITIVOS = ['positivo', 'respondeu', 'venda fechada'], NEGATIVOS = ['negativo', 'bloqueou', 'nao e essa pessoa'];
+// Não depende do id, que muda quando um cliente novo volta da planilha.
+const chaveCliente = (c) => codigo([c.cpf, c.matricula, c.convenio, c.nome].join('|'));
+// Cliente sem chip conta sempre no mesmo chip; nada é gravado na planilha.
+const chipDe = (c) => c.chip || CHIPS[parseInt(chaveCliente(c).slice(1), 36) % 2];
+const teveContato = (c) => !!(c.ultimoContato || c.tentativas || c.resultado || c.telefones.some((t) => t.status === 'respondeu' || t.status === 'sem-retorno'));
+const simulacaoAtiva = (c) => !!c.simulacao || (c.etapa === 'Em negociação' && teveContato(c));
+function tipoDia(c) {
+  const r = chaveTexto(c.resultado);
+  if (fiel(c)) return 'indicacao';
+  if (!NEGATIVOS.includes(r) && (POSITIVOS.includes(r) || simulacaoAtiva(c))) return 'prioridade';
+  return teveContato(c) ? 'retorno' : 'virgem';
+}
+// Contatos feitos hoje, com o tipo que tinham antes do contato. Mora em S.d: o Desfazer e o F5 já cuidam dele.
+const registroDia = () => S.d.dia?.data === hoje() ? S.d.dia.feitos : {};
+function registrarDia(c) { S.d.dia = { data: hoje(), feitos: { [chaveCliente(c)]: { tipo: tipoDia(c), chip: chipDe(c) }, ...registroDia() } }; }
+function feitosDoDia() {
+  const reg = registroDia(), feitos = Object.values(reg);
+  // Feito em outro computador: o tipo anterior não é conhecido, então na dúvida conta no limite.
+  for (const c of S.d.clientes) if (c.feitoEm === hoje() && !(chaveCliente(c) in reg)) feitos.push({ chip: chipDe(c), tipo: fiel(c) ? 'indicacao' : simulacaoAtiva(c) ? 'prioridade' : 'retorno' });
+  return feitos;
+}
+const contaNoLimite = (f) => f.tipo === 'virgem' || f.tipo === 'retorno';
+const GRUPO = { prioridade: 0, virgem: 1, retorno: 1, indicacao: 2 };
+const porDia = (a, b) => GRUPO[tipoDia(a)] - GRUPO[tipoDia(b)] || (a.proximoRetorno || '9').localeCompare(b.proximoRetorno || '9') || (a.ultimoContato || '9').localeCompare(b.ultimoContato || '9');
+function filaDoDia() {
+  const reg = registroDia(), feitos = feitosDoDia(), fica = new Set();
+  const todos = elegiveis().sort(porDia).map((c) => ({ c, tipo: tipoDia(c), chip: chipDe(c), contado: chaveCliente(c) in reg }));
+  for (const chip of CHIPS) {
+    const n = (tipo) => feitos.filter((f) => f.chip === chip && f.tipo === tipo).length, livres = (tipo) => todos.filter((x) => x.chip === chip && x.tipo === tipo && !x.contado);
+    const vagas = Math.max(0, COTA_CHIP - n('virgem') - n('retorno')), virgens = livres('virgem').slice(0, Math.max(0, Math.min(vagas, COTA_VIRGENS - n('virgem'))));
+    for (const x of [...livres('prioridade'), ...virgens, ...livres('retorno').slice(0, vagas - virgens.length), ...livres('indicacao').slice(0, Math.max(0, COTA_INDICACOES - n('indicacao')))]) fica.add(x.c);
+  }
+  // Quem já contou hoje e voltou à fila não gasta outra vaga.
+  return todos.filter((x) => fica.has(x.c) || (x.contado && x.tipo !== 'indicacao')).map((x) => x.c);
+}
+const contadorChips = () => { const f = feitosDoDia().filter(contaNoLimite); return `<div class="linha" id="cotaChips">${CHIPS.map((k) => { const n = f.filter((x) => x.chip === k).length; return `<span class="cota num ${n > COTA_CHIP ? 'alerta' : ''}" style="--n:${Math.min(n, COTA_CHIP)}"><i></i>${k}: ${n} de ${COTA_CHIP}${n > COTA_CHIP ? ', passou do limite' : ''}</span>`; }).join('')}</div>`; };
+// O convênio aparece sempre como está escrito na planilha, com ou sem cadastro.
+const convenioTxt = (c) => c.convenio || 'Sem convênio';
+const listaConvenios = (atual) => [...new Set([...S.d.clientes.map((c) => c.convenio), atual[0] === '#' ? '' : atual].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map((n) => [n, n]);
+const avisoConvenio = (c) => c.convenio && !convenioDe(c) ? '<p class="peq fraco">Convênio sem cadastro: sem regras nem portal.</p>' : '';
+const atrasado = (c) => c.proximoRetorno && c.proximoRetorno < hoje() && !['fora', 'quarentena'].includes(situacao(c));
+const retornoTxt = (c) => !c.proximoRetorno ? 'Sem retorno marcado' : `Retorno: <span class="num">${dataBr(c.proximoRetorno)}</span>${atrasado(c) ? ' <b style="color:var(--alerta-texto)">(atrasado)</b>' : ''}`;
+const porUrgencia = (a, b) => ORDEM.indexOf(situacao(a)) - ORDEM.indexOf(situacao(b)) || (a.proximoRetorno || '9').localeCompare(b.proximoRetorno || '9') || b.valor - a.valor;
+const ORDENAR = { urgencia: ['Mais urgentes', porUrgencia], nome: ['Nome', (a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true })], valor: ['Maior valor', (a, b) => b.valor - a.valor], contato: ['Contato mais antigo', (a, b) => (a.ultimoContato || '0').localeCompare(b.ultimoContato || '0')] };
+const mesAtual = () => hoje().slice(0, 7);
+const mesMais = (m, n) => { const d = new Date(m + '-01T12:00'); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7); };
+const nomeMes = (m) => new Date(m + '-01T12:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+const vendasDe = (m, ateDia = 31) => S.d.vendas.filter((v) => v.data.startsWith(m) && +v.data.slice(8) <= ateDia);
+const soma = (l) => l.reduce((a, v) => a + v.valor, 0);
+const metaDe = (m) => S.d.config.metas[m] || S.d.config.metaPadrao;
+const numero = (v) => { const s = String(v ?? '').replace(/[^\d,.-]/g, ''); return Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/\.(?=\d{3}(\D|$))/g, '')) || 0; };
+// Quem calcula a comissão é a planilha (taxa por faixa da meta). Na demonstração, as mesmas faixas são usadas aqui.
+const FAIXAS = [[1.3, 1.3], [1, 1], [.7, .7], [0, 0]];
+function comissaoDe(m) {
+  const vol = soma(vendasDe(m)), meta = metaDe(m);
+  if (dados.demo) { const taxa = meta ? FAIXAS.find(([de]) => vol / meta >= de)[1] : 0; return { taxa, total: vol * taxa / 100 }; }
+  return m === mesAtual() && S.d.config.comissao || { taxa: null, total: null }; // a planilha só mostra a do mês atual
+}
+const pctBr = (v) => String(+Number(v).toFixed(2)).replace('.', ',') + '%';
+function kpiComissao(m) {
+  const { taxa, total } = comissaoDe(m);
+  if (total == null) return kpi('Comissão estimada', '—', taxa == null ? 'ainda não lida da planilha' : `taxa do mês: ${pctBr(taxa)}`);
+  return kpi('Comissão estimada', brl(total, 2), !total && !taxa ? 'começa em 70% da meta' : taxa == null ? 'calculada pela planilha' : `taxa do mês: ${pctBr(taxa)}`, { conta: `data-n="${total}" data-f="brl2"` });
+}
+function contadores() {
+  if (!S.d) return;
+  const n = { dia: filaDoDia().length, base: S.d.clientes.length };
+  $$('[data-conta]').forEach((el) => { el.textContent = n[el.dataset.conta] || ''; });
+}
+
+/* ===== Mensagens ===== */
+function modeloDe(c) {
+  if (fiel(c)) return 'FIDELIZADOS';
+  if (c.tentativas >= 2) return 'ENCERRAMENTO';
+  if (c.etapa === 'Em negociação' || c.etapa === 'Atualização de simulação') return 'DEVOLUTIVA';
+  if (c.tentativas === 1 || c.etapa === 'VOLL') return 'FOLLOW_UP';
+  return c.etapa === 'Refin' ? 'REFIN' : 'NOVO';
+}
+const preencher = (texto, c) => texto.replace(/\{(\w+)\}/g, (tudo, k) => ({ nome: c.nome.split(' ')[0], convenio: lugar(c), municipio: lugar(c), consultor: pref.nome || 'seu consultor' })[k.toLowerCase()] ?? tudo);
+const textoPara = (c, modelo = modeloDe(c), variacao = 0) => preencher(S.d.config.mensagens[modelo][variacao], c);
+const textoDoDia = (c) => textoPara(c, modeloDe(c), S.aba === 'dia' && fiel(c) ? 1 : 0); // fidelizado no Meu dia: pedido de indicação
+async function copiar(texto, oQue) {
+  try { await navigator.clipboard.writeText(texto); avisar(oQue + '.'); } catch { avisar('O navegador não deixou copiar. Selecione o texto e use Ctrl+C.', { erro: true }); }
+}
+function whatsapp(c, texto) {
+  const t = telAtual(c);
+  if (!t) return avisar('Este cliente não tem telefone válido. Abra a ficha e confira os números.', { erro: true });
+  // Número fictício pode ser de alguém: na demonstração, não abre conversa.
+  if (dados.demo) return copiar(texto, 'Demonstração: o WhatsApp não abre. Mensagem copiada');
+  location.href = `whatsapp://send?phone=55${t.numero}&text=${encodeURIComponent(texto)}`;
+}
+function portal(c) {
+  const link = convenioDe(c)?.link || c.link;
+  if (!link) return avisar('Este convênio ainda não tem link. Cadastre em Configurações.', { erro: true });
+  open(link, '_blank', 'noopener,noreferrer');
+}
+
+/* ===== Peças das telas ===== */
+const opcoes = (lista, atual) => lista.map(([v, n]) => `<option value="${esc(v)}" ${v === atual ? 'selected' : ''}>${esc(n)}</option>`).join('');
+const filtro = (id, rotulo, lista, atual) => `<label class="campo">${rotulo}<select id="${id}" data-m="filtro" data-k="${id}">${opcoes(lista, atual)}</select></label>`;
+const vazio = (t, texto, botao = '') => `<div class="vazio"><h2>${t}</h2><p class="fraco">${texto}</p>${botao}</div>`;
+const btnAba = (aba, texto) => `<button class="btn" data-a="aba" data-v="${aba}">${texto}</button>`;
+const btn = (acao, id, texto, extra = '') => `<button type="button" class="btn ${extra}" data-a="${acao}" data-id="${esc(id)}">${texto}</button>`;
+const telResumo = (c) => {
+  if (!c.telefones.length) return '<span class="peq fraco">Sem telefone</span>';
+  const ok = c.telefones.find((t) => t.status === 'respondeu');
+  return `<span class="status">${c.telefones.map((t) => `<i class="ponto" style="--cor:var(--st-${t.status})" title="${esc(telBr(t.numero))}: ${STATUS[t.status]}"></i>`).join('')}${plural(c.telefones.length, 'número', 'números')}${ok ? `, respondeu o final ${ok.numero.slice(-4)}` : ', nenhum respondeu'}</span>`;
+};
+const avisoRepetido = (c) => { const r = repetidos(c); return r.length ? `<p class="nota acima">Telefone repetido: ${esc(telBr(r[0].numero))} também está em ${esc([...new Set(r.map((x) => x.nome))].join(', '))}.</p>` : ''; };
+const seletorChip = (c) => `<label><span class="so-leitor">Chip</span><select id="chip-${c.id}" data-m="chip" data-id="${c.id}">${opcoes([['', `Sem chip (conta no ${chipDe({ ...c, chip: '' })})`], ...CHIPS.map((k) => [k, k])], c.chip)}</select></label>`;
+const seletorTel = (c) => { const t = c.telefones[c.principal]; return `<div class="tel-linha acima"><i class="ponto" style="--cor:var(--st-${t.status})"></i><label style="flex:1;min-width:0"><span class="so-leitor">Telefone principal</span><select style="width:100%" id="tel-${c.id}" data-m="principal" data-id="${c.id}">${c.telefones.map((x, i) => `<option value="${i}" ${i === c.principal ? 'selected' : ''} ${telUtil(x) ? '' : 'disabled'}>${telBr(x.numero)} · ${STATUS[x.status]}</option>`).join('')}</select></label></div>`; };
+const topoCartao = (c) => `<div class="linha entre" style="flex-wrap:nowrap;align-items:flex-start"><button type="button" class="abre" data-a="abrir" data-id="${c.id}">${esc(c.nome)}</button>${emQuarentena(c) ? '' : btn('quarentena', c.id, 'Quarentena', 'peq')}</div><div class="linha">${selo(c)}${S.aba === 'dia' && fiel(c) ? '<span class="selo">Pedir indicação</span>' : ''}</div>`;
+function cartao(c) {
+  return `<article class="card cliente clicavel" data-cartao="${c.id}">${topoCartao(c)}
+    <p class="peq fraco">CPF ${cpfMasc(c.cpf)}<br>${esc(convenioTxt(c))} · ${esc(c.etapa)}<br>Último contato: ${dataBr(c.ultimoContato)}</p><p class="peq">${retornoTxt(c)}</p>${avisoConvenio(c)}
+    ${telResumo(c)}
+    ${avisoRepetido(c)}
+    <div class="acoes">${btn('zap', c.id, 'WhatsApp', 'tom')}${btn('agendar', c.id, 'Agendar retorno')}${btn('copiarCpf', c.id, 'Copiar CPF', 'quieto')}${btn('portal', c.id, 'Portal', 'quieto')}</div></article>`;
+}
+// foco: o mesmo card, com o que ajuda na conversa. O resto fica na ficha (toque no nome).
+const cartaoDia = (c, foco) => !foco ? `<article class="card cliente do-dia clicavel" data-cartao="${c.id}">
+    <div class="quem"><div><button type="button" class="abre" data-a="abrir" data-id="${c.id}">${esc(c.nome)}</button><span class="linha">${selo(c)}${fiel(c) ? '<span class="selo">Pedir indicação</span>' : ''}</span></div>${btn('quarentena', c.id, 'Quarentena', 'peq')}</div>
+    <div class="peq"><p>${esc(convenioTxt(c))}</p>${avisoConvenio(c)}</div><p class="peq">${retornoTxt(c)}</p>${seletorChip(c)}
+    <div class="acoes">${btn('zap', c.id, 'Abrir WhatsApp', 'tom')}${btn('concluir', c.id, 'Concluído')}</div></article>`
+  : `<article class="card cliente clicavel" data-cartao="${c.id}">${topoCartao(c)}
+    <p>${esc(convenioTxt(c))}</p>${avisoConvenio(c)}<div class="linha entre"><span class="peq">${retornoTxt(c)}</span>${seletorChip(c)}</div>
+    <p class="peq fraco">CPF ${cpfMasc(c.cpf)} · ${esc(c.etapa)}<br>Último contato: ${dataBr(c.ultimoContato)} · Disponível estimado ${brl(c.valor)}</p>${seletorTel(c)}${avisoRepetido(c)}${c.anotacao ? `<p><b>Anotação:</b> ${esc(c.anotacao)}</p>` : ''}<p class="nota previa"><b>Mensagem:</b> ${esc(textoDoDia(c))}</p>
+    <div class="acoes">${btn('zap', c.id, 'Abrir WhatsApp', 'principal')}${btn('concluir', c.id, 'Concluído')}</div></article>`;
+const resultado = (c) => `<div class="resultado" role="group" aria-label="Resultado do contato">${btn('respondeu', c.id, 'Respondeu', 'peq')}${btn('semRetorno', c.id, 'Sem retorno', 'peq')}${btn('naoEh', c.id, 'Não é essa pessoa', 'peq')}</div>`;
+const maisItens = (total, mostrando) => total > mostrando ? `<button class="btn mais-itens" id="mais" data-a="mais">Mostrar mais (${total - mostrando} restantes)</button>` : '';
+function kpi(rotulo, valor, detalhe, { conta = '', graf = '' } = {}) { return `<div class="card kpi"><span class="peq fraco">${rotulo}</span><b ${conta}>${valor}</b><span class="peq fraco">${detalhe}</span>${graf}</div>`; }
+function miniGrafico(vals) {
+  const max = Math.max(...vals), min = Math.min(...vals), p = vals.map((v, i) => `${i * 100 / (vals.length - 1)},${28 - (v - min) / (max - min || 1) * 26}`).join(' ');
+  return `<svg class="mini-graf" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="Últimos ${vals.length} meses"><polyline points="${p}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const variacao = (agora, antes) => antes ? `${agora >= antes ? '▲' : '▼'} ${Math.abs(Math.round((agora / antes - 1) * 100))}% contra o mesmo período do mês anterior` : 'Sem mês anterior para comparar';
+const porGrupo = (lista, chave) => { const m = new Map(); for (const v of lista) { const k = chave(v), g = m.get(k) || { k, n: 0, valor: 0, v }; g.n++; g.valor += v.valor; m.set(k, g); } return [...m.values()].sort((a, b) => b.valor - a.valor); };
+
+/* ===== Telas ===== */
+S.foco = null;
+S.f = { diaLista: '', diaMun: '', diaSit: '', diaOrd: 'urgencia', baseMun: '', baseConv: '', baseEtapa: '', baseOrd: 'urgencia', busca: '', visao: 'cards', mes: '', convBusca: '', convMun: '', convStatus: '' };
+S.lim = 24; S.chip = '';
+const municipios = () => [['', 'Todos'], ...[...new Set(S.d.clientes.map((c) => c.municipio).filter(Boolean))].sort().map((m) => [m, m])];
+
+telas.visao = () => {
+  if (!S.d.clientes.length) return vazio('A base está vazia', 'Cadastre o primeiro cliente ou confira a ligação com a planilha.', `<div class="linha"><button class="btn principal" data-a="novoCliente">Novo cliente</button>${btnAba('config', 'Ver configurações')}</div>`);
+  const m = mesAtual(), dia = +hoje().slice(8), vol = soma(vendasDe(m)), ant = soma(vendasDe(mesMais(m, -1), dia)), meta = metaDe(m);
+  const hist = [-5, -4, -3, -2, -1, 0].map((n) => soma(vendasDe(mesMais(m, n))));
+  const C = S.d.clientes, fila = filaDoDia(), atras = fila.filter((c) => situacao(c) === 'atrasado').length;
+  const fechados = C.filter(fiel).length, neg = C.filter((c) => fiel(c) || c.etapa === 'Em negociação' || c.etapa === 'VOLL').length, cont = C.filter((c) => c.ultimoContato || fiel(c)).length;
+  const passos = [['Na base', C.length], ['Contatados', cont], ['Em negociação', neg], ['Fechados', fechados]];
+  const convs = porGrupo(vendasDe(m), (v) => v.convenio).slice(0, 5);
+  return `<div class="pilha">${saudacao(fila.length, atras)}
+  ${atras ? `<div class="aviso-alerta linha entre"><span class="linha">${ico('alerta')}<b>${plural(atras, 'retorno em atraso', 'retornos em atraso')}</b> São conversas já prometidas.</span><button class="btn perigo" data-a="verAtrasados">Resolver agora</button></div>` : ''}
+  <div class="kpis">
+    ${kpi('Conversão da base', Math.round(fechados / C.length * 100) + '%', `${fechados} fechados de ${C.length} clientes`, { conta: `data-n="${fechados / C.length * 100}" data-f="pct"` })}
+    ${kpi('Volume no mês', brl(vol), variacao(vol, ant), { conta: `data-n="${vol}" data-f="brl"`, graf: miniGrafico(hist) })}
+    ${kpi('Fila de hoje', fila.length, atras ? plural(atras, 'atrasado', 'atrasados') : 'Nenhum atrasado', { conta: `data-n="${fila.length}" data-f="int"` })}
+    ${kpiComissao(m)}
+  </div>
+  <div class="duas">
+    <section class="card"><div class="linha entre" style="margin-bottom:12px"><h2>Evolução e meta de ${nomeMes(m)}</h2><span class="peq fraco num">${brl(vol)}${meta ? ' de ' + brl(meta) : ''}</span></div>${evolucao(m, meta)}</section>
+    <section class="card"><h2 style="margin-bottom:12px">Funil</h2><div class="funil">${passos.map(([n, v], i) => `${i ? `<div class="taxa">${passos[i - 1][1] ? Math.round(v / passos[i - 1][1] * 100) : 0}% avançam</div>` : ''}<div class="passo"><span class="peq">${n}</span><div class="barra"><i style="width:${v / C.length * 100}%"></i></div><b class="num">${v}</b></div>`).join('')}</div></section>
+    <section class="card"><h2 style="margin-bottom:12px">Desempenho por convênio no mês</h2>${convs.length ? `<div class="pilha" style="gap:12px">${convs.map((g) => `<div><div class="linha entre peq"><span>${esc(lugarVenda(g.k) || g.k)}</span><b class="num">${brl(g.valor)}</b></div><div class="barra"><i style="width:${g.valor / convs[0].valor * 100}%"></i></div></div>`).join('')}</div>` : '<p class="fraco">Nenhuma venda neste mês ainda. Registre um fechamento pela ficha do cliente.</p>'}</section>
+    <section class="card pilha" style="align-content:start"><div><h2 style="margin-bottom:8px">Meta do mês</h2>${barraMeta(vol, meta)}</div><div><h2 style="margin-bottom:8px">Ações rápidas</h2><div class="linha"><button class="btn principal" data-a="aba" data-v="dia">Abrir Meu dia</button><button class="btn" data-a="novoCliente">Novo cliente</button>${btnAba('metas', 'Ver vendas')}</div></div></section>
+  </div>
+  <section class="card sugestao linha entre"><p class="peq fraco">Achou um erro ou tem uma ideia? A mensagem vai para o WhatsApp do Jonas.</p><button class="btn peq" data-a="relatar">Contar</button></section></div>`;
+};
+const saudacao = (n, atras) => { const h = new Date().getHours(); return `<div><h2 style="font-size:18px">${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}${pref.nome ? ', ' + esc(pref.nome.split(' ')[0]) : ''}.</h2><p class="fraco">${n ? `${plural(n, 'cliente espera', 'clientes esperam')} você hoje${atras ? `, ${atras} em atraso` : ''}.` : 'Nada pendente na fila de hoje.'}</p></div>`; };
+const barraMeta = (v, meta) => { if (!meta) return '<p class="peq fraco">Meta ainda não lida da planilha.</p>'; const p = Math.round(v / meta * 100); return `<div class="linha entre peq"><span>${p}% da meta</span><span class="num">${v < meta ? `faltam ${brl(meta - v)}` : 'meta batida'}</span></div><div class="barra" role="img" aria-label="${p}% da meta"><i style="width:${Math.min(100, p)}%"></i></div>`; };
+function evolucao(m, meta) {
+  const ult = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), ate = m === mesAtual() ? +hoje().slice(8) : ult, pts = [[0, 0]];
+  for (let d = 1, a = 0; d <= ate; d++) { a += soma(S.d.vendas.filter((v) => v.data === `${m}-${String(d).padStart(2, '0')}`)); pts.push([d, a]); }
+  const max = Math.max(meta, pts.at(-1)[1], 1) * 1.08, X = (d) => d / ult * 600, Y = (v) => 200 - v / max * 195, l = pts.map(([d, v]) => `${X(d)},${Y(v)}`).join(' ');
+  return `<svg class="grafico" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Vendas somadas: ${brl(pts.at(-1)[1])}; meta: ${brl(meta)}"><polygon class="area" points="0,200 ${l} ${X(ate)},200"/>${meta ? `<line class="meta" x1="0" x2="600" y1="${Y(meta)}" y2="${Y(meta)}" vector-effect="non-scaling-stroke"/>` : ''}<polyline points="${l}" vector-effect="non-scaling-stroke" stroke-width="2.500"/></svg><div class="eixo"><span>dia 1</span><span>${meta ? `linha tracejada: meta de ${brl(meta)}` : 'meta ainda não lida'}</span><span>dia ${ult}</span></div>`;
+}
+
+// Recomendadas respeita a cota; escolher uma lista mostra tudo o que está na vez, sem limite.
+const listaDoDia = () => { const L = S.f.diaLista; return L ? elegiveis().filter((c) => L === '#todos' || c.convenio === L).sort(porDia) : filaDoDia(); };
+function filtrarDia(lista) { const f = S.f, l = lista.filter((c) => (!f.diaMun || c.municipio === f.diaMun) && (!f.diaSit || situacao(c) === f.diaSit)); return f.diaOrd === 'urgencia' ? l : l.sort(ORDENAR[f.diaOrd][1]); }
+telas.dia = () => {
+  if (S.foco) return telaFoco();
+  const f = S.f, todos = listaDoDia(), feitos = S.d.clientes.filter((c) => situacao(c) === 'feito' && (!S.chip || chipDe(c) === S.chip) && (!f.diaLista || f.diaLista === '#todos' || c.convenio === f.diaLista)), total = todos.length + feitos.length;
+  const lista = filtrarDia(todos), sobra = f.diaLista ? 0 : elegiveis().length - todos.length;
+  const semTel = S.d.clientes.filter((c) => !fiel(c) && !emQuarentena(c) && !telAtual(c)).length;
+  return `<div class="pilha">
+  <div class="kpis">
+    ${kpi('Progresso do dia', `${feitos.length} de ${total}`, 'clientes atendidos hoje', { graf: `<div class="barra" style="margin-top:8px"><i style="width:${total ? feitos.length / total * 100 : 0}%"></i></div>` })}
+    ${kpi('Atrasados', todos.filter((c) => situacao(c) === 'atrasado').length, 'retornos que já passaram da data')}
+    ${kpi('Primeiro contato', todos.filter((c) => tipoDia(c) === 'virgem').length, 'clientes ainda sem nenhum contato')}
+    ${kpi('Potencial na fila', brl(todos.reduce((a, c) => a + c.valor, 0)), 'soma do valor disponível estimado')}
+  </div>
+  <div class="barra-dia">${contadorChips()}<div class="filtros">${filtro('diaLista', 'Lista', [['', 'Recomendadas'], ['#todos', 'Todos'], ...listaConvenios(f.diaLista)], f.diaLista)}${filtro('diaMun', 'Município', municipios(), f.diaMun)}${filtro('diaSit', 'Situação', [['', 'Todas'], ...ORDEM.slice(0, 5).map((s) => [s, SITUACOES[s]])], f.diaSit)}${filtro('diaOrd', 'Ordenar', Object.entries(ORDENAR).map(([k, v]) => [k, v[0]]), f.diaOrd)}</div>${lista.length ? '<button type="button" class="btn principal" id="btnFoco" data-a="foco">Modo Foco</button>' : ''}</div>
+  ${sobra ? `<p class="nota">${plural(sobra, 'cliente fica', 'clientes ficam')} para os próximos dias, pelo limite de ${COTA_CHIP} por chip. Para ver, escolha “Todos” em Lista.</p>` : ''}
+  ${semTel ? `<p class="nota">${plural(semTel, 'cliente ficou', 'clientes ficaram')} fora da fila por não ter telefone válido. <button class="btn peq" data-a="verSemTelefone">Ver na base</button></p>` : ''}
+  ${lista.length ? `<div class="faixas" id="lista">${lista.slice(0, S.lim).map((c) => cartaoDia(c)).join('')}</div>${maisItens(lista.length, S.lim)}`
+    : f.diaLista || f.diaMun || f.diaSit ? vazio('Nenhum cliente com esses filtros', 'Limpe os filtros para ver o restante da fila.', '<button class="btn principal" data-a="limparFiltros">Limpar filtros</button>')
+    : vazio('Fila de hoje concluída', 'Aproveite para falar com clientes agendados ou cadastrar novos.', `<div class="linha">${btnAba('base', 'Abrir a base')}<button class="btn" data-a="novoCliente">Novo cliente</button></div>`)}
+  ${feitos.length ? `<details class="card"><summary><b>Feitos hoje (${feitos.length})</b></summary><ul>${feitos.map((c) => `<li class="linha entre" style="padding-top:8px"><button class="abre" data-a="abrir" data-id="${c.id}">${esc(c.nome)}</button><span class="peq fraco">volta em ${dataBr(c.proximoRetorno)}</span></li>`).join('')}</ul></details>` : ''}</div>`;
+};
+// Mostra o primeiro da vez que ainda está pendente: concluir, quarentena ou resultado na ficha avançam sozinhos, e o Desfazer volta.
+function posicaoFoco() { const F = S.foco; let n = F.i; for (let c; n < F.ids.length && !((c = cliente(F.ids[n])) && naFila(c)); n++); return n; }
+function telaFoco() {
+  const F = S.foco, n = posicaoFoco(), c = cliente(F.ids[n]), sair = '<button type="button" class="btn" id="focoSair" data-a="sairFoco">Sair</button>';
+  if (!c) return `<div class="pilha foco">${contadorChips()}${vazio('Fim da lista', 'Você passou por todos os clientes. Quem foi pulado continua no Meu dia.', sair)}</div>`;
+  return `<div class="pilha foco"><div class="linha entre"><b class="num" id="focoConta" aria-live="polite">${n + 1} de ${F.ids.length}</b>${contadorChips()}</div>${cartaoDia(c, true)}<div class="linha entre"><button type="button" class="btn" id="focoPular" data-a="pularFoco">Pular</button>${sair}</div></div>`;
+}
+
+function filtrarBase() {
+  const f = S.f, q = semAcento(f.busca).trim(), dig = q.replace(/\D/g, '');
+  return S.d.clientes.filter((c) => doChip(c) && (!f.baseMun || c.municipio === f.baseMun) && (!f.baseConv || c.convenio === f.baseConv)
+    && (!f.baseEtapa || (f.baseEtapa === '#quarentena' ? emQuarentena(c) : f.baseEtapa === '#semtel' ? !telAtual(c) : f.baseEtapa === '#repetido' ? repetidos(c).length : c.etapa === f.baseEtapa))
+    && (!q || semAcento(`${c.nome} ${c.convenio} ${c.municipio} ${c.matricula}`).includes(q) || (dig.length > 2 && dig.length === q.replace(/[.\-() ]/g, '').length && (c.cpf.includes(dig) || c.telefones.some((t) => t.numero.includes(dig)))))
+  ).sort(ORDENAR[f.baseOrd][1]);
+}
+telas.base = () => {
+  const f = S.f;
+  if (!S.d.clientes.length) return vazio('Nenhum cliente na base', 'Cadastre o primeiro cliente para começar.', '<button class="btn principal" data-a="novoCliente">Novo cliente</button>');
+  const lista = filtrarBase(), parte = lista.slice(0, S.lim);
+  return `<div class="pilha"><div class="filtros">
+    ${filtro('baseMun', 'Município', municipios(), f.baseMun)}${filtro('baseConv', 'Convênio', [['', 'Todos'], ...listaConvenios(f.baseConv)], f.baseConv)}
+    ${filtro('baseEtapa', 'Etapa', [['', 'Todas'], ...ETAPAS.map((e) => [e, e]), ['#quarentena', 'Em quarentena'], ['#semtel', 'Sem telefone válido'], ['#repetido', 'Telefone repetido']], f.baseEtapa)}
+    ${filtro('baseOrd', 'Ordenar', Object.entries(ORDENAR).map(([k, v]) => [k, v[0]]), f.baseOrd)}
+    <div class="linha" role="group" aria-label="Forma de ver"><button class="btn icone" id="vCards" data-a="visao" data-v="cards" aria-pressed="${f.visao === 'cards'}" aria-label="Ver em cards" title="Cards">${ico('grade')}</button><button class="btn icone" id="vTabela" data-a="visao" data-v="tabela" aria-pressed="${f.visao === 'tabela'}" aria-label="Ver em tabela" title="Tabela">${ico('tabela')}</button></div></div>
+  <p class="peq fraco" aria-live="polite">${plural(lista.length, 'cliente', 'clientes')}${f.busca ? ` para “${esc(f.busca)}”` : ''}</p>
+  ${!lista.length ? vazio('Nenhum cliente encontrado', 'Confira a escrita ou limpe a busca e os filtros.', '<button class="btn principal" data-a="limparFiltros">Limpar tudo</button>')
+    : f.visao === 'cards' ? `<div class="grade" id="lista">${parte.map((c) => cartao(c)).join('')}</div>`
+    : `<div class="card rolagem" style="padding:4px 8px"><table><thead><tr><th>Cliente</th><th>CPF</th><th>Convênio</th><th>Etapa</th><th>Telefones</th><th>Retorno</th><th>Situação</th><th class="dir">Disponível</th></tr></thead><tbody>${parte.map((c) => `<tr data-cartao="${c.id}"><td><button class="abre" style="font-size:14px" data-a="abrir" data-id="${c.id}">${esc(c.nome)}</button></td><td class="num">${cpfMasc(c.cpf)}</td><td>${esc(convenioTxt(c))}${avisoConvenio(c)}</td><td>${esc(c.etapa)}</td><td>${telResumo(c)}</td><td class="num">${dataBr(c.proximoRetorno)}</td><td>${selo(c)}</td><td class="dir">${brl(c.valor)}</td></tr>`).join('')}</tbody></table></div>`}
+  ${maisItens(lista.length, S.lim)}</div>`;
+};
+
+telas.fidel = () => {
+  const mes = vendasDe(mesAtual()), ultima = (c) => S.d.vendas.filter((v) => v.clienteId === c.id).sort((a, b) => b.data.localeCompare(a.data))[0];
+  const lista = S.d.clientes.filter((c) => fiel(c) && doChip(c)).map((c) => ({ c, v: ultima(c) })).sort((a, b) => (b.v?.data || '').localeCompare(a.v?.data || ''));
+  const espera = MODELOS.FIDELIZADOS.dias;
+  return `<div class="pilha"><div class="kpis">${kpi('Fechados no mês', mes.length, 'contratos em ' + nomeMes(mesAtual()))}${kpi('Volume fechado', brl(soma(mes)), 'no mês')}${kpi('Indicações recebidas', S.d.clientes.reduce((a, c) => a + c.indicacoes, 0), 'desde o começo')}</div>
+  ${lista.length ? `<div class="faixas" id="lista">${lista.slice(0, S.lim).map(({ c, v }) => {
+    const dias = v ? diasEntre(v.data, hoje()) : null, pedido = c.pediuEm && diasEntre(c.pediuEm, hoje()) < espera;
+    return `<article class="card cliente fechado clicavel" data-cartao="${c.id}"><div><div class="linha"><button class="abre" data-a="abrir" data-id="${c.id}">${esc(c.nome)}</button><span class="selo">Fechado</span></div><p class="peq fraco">${esc(convenioTxt(c))}</p></div>
+    ${v ? `<div><p class="valor-grande">${brl(v.valor)}</p><p class="peq fraco">Fechado em ${dataBr(v.data)}</p></div>` : '<p class="peq fraco">Sem venda registrada para este cliente.</p>'}
+    <p class="nota">${pedido ? `Indicação pedida em ${dataBr(c.pediuEm)}.` : dias === null ? 'Registre o fechamento pela ficha.' : dias >= espera ? `Há ${dias} dias do fechamento: hora de pedir indicação.` : `Fechado há ${plural(dias, 'dia', 'dias')}. Peça indicação em ${plural(espera - dias, 'dia', 'dias')}.`}${c.indicacoes ? ` Já indicou ${c.indicacoes}.` : ''}</p>
+    <div class="acoes">${btn('posVenda', c.id, 'Mensagem pós-venda')}${btn('pedirIndicacao', c.id, 'Pedir indicação', 'tom')}${btn('indicou', c.id, 'Recebi indicação')}</div></article>`;
+  }).join('')}</div>${maisItens(lista.length, S.lim)}` : vazio('Nenhum cliente fidelizado ainda', 'Quando fechar um contrato, registre o fechamento na ficha do cliente e ele aparece aqui.', btnAba('base', 'Abrir a base'))}</div>`;
+};
+
+telas.metas = () => {
+  const m = S.f.mes || mesAtual(), lista = vendasDe(m), vol = soma(lista), meta = metaDe(m), pct = comissaoDe(m).taxa || 0, grupos = porGrupo(lista, (v) => v.convenio);
+  const meses = [...new Set([mesAtual(), ...S.d.vendas.map((v) => v.data.slice(0, 7))])].sort().reverse().map((x) => [x, nomeMes(x)]);
+  return `<div class="pilha"><div class="filtros">${filtro('mes', 'Mês', meses, m)}</div>
+  <div class="kpis">${kpi('Meta bruta', meta ? brl(meta) : '—', '', { graf: `<div style="margin-top:4px">${barraMeta(vol, meta)}</div>` })}${kpi('Volume fechado', brl(vol), plural(lista.length, 'contrato', 'contratos'))}${kpiComissao(m)}</div>
+  <div class="duas"><section class="card"><h2 style="margin-bottom:8px">Fechamentos por convênio e município</h2>${grupos.length ? `<div class="rolagem"><table><thead><tr><th>Convênio</th><th>Município</th><th class="dir">Contratos</th><th class="dir">Volume</th></tr></thead><tbody>${grupos.map((g) => `<tr><td>${esc(g.k)}</td><td>${esc(lugarVenda(g.k) || '—')}</td><td class="dir">${g.n}</td><td class="dir">${brl(g.valor)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="dir">${lista.length}</td><td class="dir">${brl(vol)}</td></tr></tfoot></table></div>` : vazio('Nenhuma venda neste mês', 'Registre o fechamento pela ficha do cliente.', btnAba('base', 'Abrir a base'))}</section>
+  <section class="card pilha" style="align-content:start"><h2>Simulador de comissão</h2><div class="campos"><label class="campo">Volume (R$)<input id="simVol" data-i="simComissao" inputmode="decimal" value="${Math.round(vol)}"></label><label class="campo">Comissão (%)<input id="simPct" data-i="simComissao" inputmode="decimal" value="${String(pct).replace('.', ',')}"></label></div><p>Estimativa: <b class="valor-grande" id="simRes" aria-live="polite">${brl(vol * pct / 100, 2)}</b></p><p class="peq fraco">Só uma conta rápida. A comissão de verdade é calculada pela planilha, conforme a meta.</p>${btnAba('config', 'Mudar meta')}</section></div></div>`;
+};
+
+telas.msg = () => {
+  const k = S.f.modelo || 'NOVO', exemplo = S.d.clientes[0] || { nome: 'Cliente', convenio: 'seu convênio', municipio: '' };
+  return `<div class="duas"><section class="card pilha"><div class="linha" role="group" aria-label="Modelos">${Object.entries(MODELOS).map(([x, m]) => `<button class="btn peq" id="mod-${x}" data-a="modelo" data-v="${x}" aria-pressed="${x === k}">${m.nome}</button>`).join('')}</div>
+  ${S.d.config.mensagens[k].map((t, i) => `<div class="pilha" style="gap:8px"><label class="campo">${MODELOS[k].nome}, variação ${i + 1}<textarea id="txt${i}" data-i="previa" data-n="${i}" rows="4">${esc(t)}</textarea></label><div class="linha peq"><span class="fraco">Inserir:</span>${['nome', 'convenio', 'municipio', 'consultor'].map((v) => `<button class="btn peq" data-a="variavel" data-n="${i}" data-v="${v}">{${v}}</button>`).join('')}</div><p class="nota previa"><b>Como chega:</b> <span id="prev${i}">${esc(preencher(t, exemplo))}</span></p></div>`).join('')}
+  <button class="btn principal" style="justify-self:start" data-a="salvarMensagens">Salvar mensagens</button></section>
+  <section class="card pilha" style="align-content:start"><h2>Regras de retorno</h2><table><thead><tr><th>Modelo</th><th class="dir">Voltar em</th></tr></thead><tbody>${Object.values(MODELOS).map((m) => `<tr><td>${m.nome}</td><td class="dir">${plural(m.dias, 'dia', 'dias')}</td></tr>`).join('')}<tr><td>Quarentena, após ${TENTATIVAS_MAX} tentativas sem retorno</td><td class="dir">${QUARENTENA_DIAS} dias</td></tr></tbody></table><p class="peq fraco">Os prazos são mudados só na planilha.</p></section></div>`;
+};
+
+telas.config = () => {
+  const c = S.d.config, f = S.f, q = semAcento(f.convBusca);
+  const lista = S.d.convenios.filter((v) => (!q || semAcento(v.nome + v.chave).includes(q)) && (!f.convMun || v.municipio === f.convMun) && (!f.convStatus || v.status === f.convStatus));
+  return `<div class="pilha">
+  <div class="duas"><section class="card pilha" style="align-content:start"><h2>Seu perfil</h2><p class="nota">Nome, foto, link e tema ficam só neste navegador. Se trocar de computador, será preciso preencher de novo.</p>
+    <div class="linha"><span class="avatar" style="width:56px;height:56px;font-size:18px" id="fotoGrande">${fotoHtml()}</span><label class="campo">Foto<input type="file" accept="image/*" data-m="foto" id="arqFoto"></label>${pref.foto ? '<button class="btn peq" data-a="tirarFoto">Tirar foto</button>' : ''}</div>
+    <label class="campo">Como chamar você<input id="cfgNome" data-m="nome" value="${esc(pref.nome)}" autocomplete="given-name"></label><div class="campo">Tema${previaTemas()}</div></section>
+  <section class="card pilha" style="align-content:start"><div class="linha entre"><h2>Ligação com a planilha</h2><span class="selo">${dados.demo ? 'Demonstração' : 'Conectada'}</span></div>
+    <dl class="dados"><div><dt>Última leitura</dt><dd class="num">${new Date(S.d.lidoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</dd></div><div><dt>Clientes</dt><dd class="num">${S.d.clientes.length}</dd></div></dl>
+    <p class="nota">${dados.demo ? 'Você está na demonstração. Conecte a planilha de teste para usar os dados dela.' : `Conferência: ${plural(S.d.conf.linhas, 'linha preenchida', 'linhas preenchidas')} em CLIENTES, ${S.d.clientes.length} no site, ${S.d.conf.semDados} de fora por não ter CPF, matrícula nem telefone. Por etapa: ${esc([...new Set(S.d.clientes.map((c) => c.etapa))].map((e) => e + ' ' + S.d.clientes.filter((c) => c.etapa === e).length).join(', '))}.`}</p>
+    <button class="btn" style="justify-self:start" data-a="sincronizar" id="btnSinc">${dados.demo ? 'Recomeçar demonstração' : 'Sincronizar agora'}</button><button class="btn" style="justify-self:start" id="btnLigacao" data-a="trocarLigacao">${dados.demo ? 'Conectar à planilha' : 'Trocar link ou chave'}</button><button class="btn perigo" style="justify-self:start" data-a="apagarTudo">Apagar dados deste computador</button></section></div>
+  <div class="duas"><section class="card pilha" style="align-content:start"><h2>Campanhas</h2>${comissaoDe(mesAtual()).taxa == null ? '' : `<p class="peq fraco">Comissão do mês: ${pctBr(comissaoDe(mesAtual()).taxa)} (calculada pela meta).</p>`}
+    <h3>Refin com taxa baixa</h3><p class="nota" id="cfgCampSit">${situacaoCampanha(c.campanha)}</p><div class="campos"><label class="campo">Taxa (% ao mês)<input id="cfgTaxa" inputmode="decimal" value="${esc(String(c.campanha.taxa).replace('.', ','))}"></label><label class="campo">Início<input id="cfgIni" type="date" value="${esc(c.campanha.inicio)}"></label><label class="campo">Fim<input id="cfgFim" type="date" value="${esc(c.campanha.fim)}"></label></div><p class="peq fraco">Para encerrar a campanha, apague os três campos.</p><button class="btn principal" style="justify-self:start" data-a="salvarCampanhas">Salvar campanhas</button></section>
+  <section class="card pilha" style="align-content:start"><h2>Meta mensal</h2><div class="campos"><label class="campo">Mês<input id="cfgMes" type="month" data-m="mesMeta" value="${mesAtual()}"></label><label class="campo">Meta (R$)<input id="cfgMeta" inputmode="decimal" value="${metaDe(mesAtual())}"></label></div><button class="btn principal" style="justify-self:start" data-a="salvarMeta">Salvar meta</button></section></div>
+  <section class="card pilha"><div class="linha entre"><h2>Convênios e portais</h2><button class="btn principal" data-a="novoConvenio">Novo convênio</button></div>
+    <div class="filtros"><label class="campo">Buscar<input id="convBusca" type="search" data-i="convBusca" value="${esc(f.convBusca)}"></label>${filtro('convMun', 'Município', [['', 'Todos'], ...[...new Set(S.d.convenios.map((v) => v.municipio).filter(Boolean))].sort().map((x) => [x, x])], f.convMun)}${filtro('convStatus', 'Status', [['', 'Todos'], ...STATUS_CONV.map((x) => [x, titulo(x)])], f.convStatus)}</div>
+    ${lista.length ? `<div class="rolagem"><table><thead><tr><th>Convênio</th><th>Município</th><th>Palavra-chave</th><th>Status</th><th>Link</th><th>Ações</th></tr></thead><tbody>${lista.map((v) => `<tr><td>${esc(v.nome)}</td><td>${esc(v.municipio || '—')}</td><td>${esc(v.chave)}</td><td><span class="selo">${esc(titulo(v.status))}</span></td><td>${v.link ? 'Cadastrado' : 'Falta cadastrar'}</td><td><div class="linha" style="flex-wrap:nowrap">${v.link ? btn('copiarLink', v.id, 'Copiar', 'peq') + btn('abrirLink', v.id, 'Abrir', 'peq') : ''}${btn('editarConvenio', v.id, 'Editar', 'peq')}${dados.demo ? btn('excluirConvenio', v.id, 'Excluir', 'peq') : ''}</div></td></tr>`).join('')}</tbody></table></div>` : vazio('Nenhum convênio encontrado', 'Limpe os filtros ou cadastre um convênio novo.', '<button class="btn" data-a="limparFiltros">Limpar filtros</button>')}</section>
+  <div class="so-celular"><button type="button" class="link" data-a="relatar">Achou um erro? Tem uma ideia?</button></div></div>`;
+};
+// Vale quando há taxa e a data de hoje está no período (REGRAS B13 a B15).
+function situacaoCampanha({ taxa, inicio, fim }) {
+  if (!taxa || !inicio || !fim) return 'Sem campanha.';
+  return hoje() < inicio ? `Começa em ${dataBr(inicio)}.` : hoje() > fim ? `Terminou em ${dataBr(fim)}.` : `Valendo hoje, até ${dataBr(fim)}.`;
+}
+const ORIGENS = ['Lista da prefeitura', 'Receptivo', 'Indicação']; // iguais à lista da coluna Origem
+const STATUS_CONV = ['ATIVO', 'INATIVO', 'IMPLANTAÇÃO', 'MANUTENÇÃO'];
+
+/* ===== Ficha do cliente (e formulários, no mesmo painel) ===== */
+const cabecalho = (t, sub = '') => `<div class="ficha-topo"><div><h1 id="fichaTitulo" tabindex="-1">${esc(t)}</h1>${sub}</div><button class="btn icone" data-a="fecharFicha" aria-label="Fechar" title="Fechar (Esc)">${ico('x')}</button></div>`;
+function abrirPainel(html, origem) {
+  const d = $('#ficha'); document.body.append($('#avisos')); d.innerHTML = html; if (!d.open) d.showModal(); d.scrollTop = 0; $('#fichaTitulo').focus();
+  if (reduzido()) return;
+  const r = origem?.getBoundingClientRect(), p = d.getBoundingClientRect();
+  d.animate(r ? { transformOrigin: ['0 0', '0 0'], transform: [`translate(${r.left - p.left}px,${r.top - p.top}px) scale(${r.width / p.width},${Math.min(1, r.height / p.height)})`, 'none'], opacity: [.3, 1] } : { transform: ['translateX(40px)', 'none'], opacity: [0, 1] }, { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' });
+}
+$('#ficha').addEventListener('close', () => { document.body.append($('#avisos')); const id = S.ficha; S.ficha = null; if (id) $(`#tela [data-a=abrir][data-id="${id}"]`)?.focus({ preventScroll: true }); });
+function abrirFicha(id, origem) { S.ficha = id; S.modeloFicha = ''; abrirPainel(htmlFicha(cliente(id)), origem); }
+function desenharFicha() {
+  const d = $('#ficha'), c = cliente(S.ficha); if (!c) return d.close();
+  const y = d.scrollTop, a = document.activeElement, foco = d.contains(a) && (a.id ? '#' + CSS.escape(a.id) : a.dataset.a ? `[data-a="${a.dataset.a}"]` : ''), avisos = $('#avisos');
+  d.innerHTML = htmlFicha(c); d.append(avisos); d.scrollTop = y; if (foco) ($(foco, d) || $('#fichaTitulo')).focus({ preventScroll: true });
+}
+const TAXA_PADRAO = 3.5, PRAZO_PADRAO = 96;
+const valorPresente = (parcela, taxa, n) => { const i = taxa / 100; return i > 0 ? parcela * (1 - (1 + i) ** -n) / i : parcela * n; };
+function htmlFicha(c) {
+  const modelo = S.modeloFicha || modeloDe(c), sim = c.simulacao || { parcela: c.margem, prazo: PRAZO_PADRAO, taxa: TAXA_PADRAO };
+  return cabecalho(c.nome, `<div class="linha peq" style="margin-top:4px">${selo(c)}<span class="fraco">${esc(convenioTxt(c))}</span>${emQuarentena(c) ? btn('sairQuarentena', c.id, 'Tirar da quarentena', 'peq') : btn('quarentena', c.id, 'Quarentena', 'peq')}</div>${avisoConvenio(c)}`) + `
+  <section class="secao"><h2>Telefones</h2>${avisoRepetido(c)}
+    ${c.telefones.map((t, i) => `<div class="telefone ${i === c.principal && telUtil(t) ? 'eh-principal' : ''} ${t.status === 'descartado' ? 'riscado' : ''}"><input type="radio" name="principal" id="pr${i}" data-m="principal" data-id="${c.id}" value="${i}" ${i === c.principal && telUtil(t) ? 'checked' : ''} ${telUtil(t) ? '' : 'disabled'} aria-label="Usar ${telBr(t.numero)} como principal"><div><span class="numero num">${telBr(t.numero)}</span> <span class="status fraco"><i class="ponto" style="--cor:var(--st-${t.status})"></i>${i === c.principal && telUtil(t) ? 'Principal' : ''}</span></div><select id="st${i}" data-m="statusTel" data-id="${c.id}" data-n="${i}" aria-label="Status de ${telBr(t.numero)}">${opcoes(Object.entries(STATUS), t.status)}</select><button type="button" class="btn peq icone" data-a="tirarTel" data-id="${c.id}" data-n="${i}" aria-label="Remover ${telBr(t.numero)}" title="Remover">${ico('x')}</button></div>`).join('') || '<p class="fraco">Nenhum telefone cadastrado.</p>'}
+    ${c.telefones.length < 3 ? `<div class="linha"><label class="campo" style="flex:1">Adicionar telefone com DDD<input id="novoTel" inputmode="tel" maxlength="20"></label>${btn('addTel', c.id, 'Adicionar', 'no-fim')}</div>` : ''}
+    ${telAtual(c) ? `<h3>Resultado do contato</h3>${resultado(c)}` : ''}</section>
+  <section class="secao"><h2>Mensagem</h2><label class="campo">Modelo<select id="fModelo" data-m="modeloFicha">${Object.entries(MODELOS).map(([k, m]) => [0, 1].map((i) => `<option value="${k}|${i}" ${k + '|' + i === (modelo.includes('|') ? modelo : modelo + '|0') ? 'selected' : ''}>${m.nome}, variação ${i + 1}</option>`).join('')).join('')}</select></label><label class="campo">Texto<textarea id="fTexto" rows="4">${esc(textoPara(c, ...((modelo.includes('|') ? modelo : modelo + '|0').split('|'))))}</textarea></label><div class="linha">${btn('zapFicha', c.id, 'Abrir WhatsApp', 'principal')}${btn('copiarMsg', c.id, 'Copiar mensagem')}</div></section>
+  <section class="secao"><h2>Retorno e etapa</h2><div class="campos"><label class="campo">Próximo retorno<input type="date" id="fRetorno" data-m="retorno" data-id="${c.id}" value="${c.proximoRetorno}" min="${hoje()}"></label><label class="campo">Etapa<select id="fEtapa" data-m="etapa" data-id="${c.id}">${opcoes([...new Set([...ETAPAS, c.etapa])].map((e) => [e, e]), c.etapa)}</select></label><label class="campo">Chip<select id="fChip" data-m="chip" data-id="${c.id}">${opcoes([['', 'Sem chip'], ['Chip 1', 'Chip 1'], ['Chip 2', 'Chip 2']], c.chip)}</select></label></div>
+    <label class="campo">Anotação<textarea id="fNota" data-m="nota" data-id="${c.id}" rows="3">${esc(c.anotacao)}</textarea></label></section>
+  <section class="secao"><h2>Margem e simulação</h2><div class="campos"><label class="campo">Margem / parcela (R$)<input id="sParcela" data-i="simular" inputmode="decimal" value="${String(sim.parcela).replace('.', ',')}"></label><label class="campo">Prazo (meses)<input id="sPrazo" data-i="simular" inputmode="numeric" value="${sim.prazo}"></label><label class="campo">Taxa (% ao mês)<input id="sTaxa" data-i="simular" inputmode="decimal" value="${String(sim.taxa).replace('.', ',')}"></label></div><p>Valor estimado: <b class="valor-grande" id="sValor" aria-live="polite">${brl(valorPresente(sim.parcela, sim.taxa, sim.prazo))}</b></p><p class="peq fraco">Estimativa, sujeita à confirmação do banco. Margem cartão: ${brl(c.margemCartao, 2)}. Margem atualizada em ${dataBr(c.margemEm)}.</p>${btn('salvarSim', c.id, 'Salvar simulação', 'no-inicio')}</section>
+  <section class="secao"><h2>Registrar fechamento</h2><div class="campos"><label class="campo">Valor (R$)<input id="vValor" inputmode="decimal"></label><label class="campo">Produto<select id="vProduto">${opcoes(['Empréstimo', 'Refin', 'Cartão', 'Seguro'].map((x) => [x, x]))}</select></label>${btn('fechar', c.id, 'Registrar venda')}</div></section>
+  <section class="secao"><h2>Dados</h2><dl class="dados"><div><dt>CPF</dt><dd class="num">${cpfMasc(c.cpf)}</dd></div><div><dt>Matrícula</dt><dd>${esc(c.matricula || '—')}</dd></div><div><dt>Convênio</dt><dd>${esc(c.convenio || '—')}</dd></div><div><dt>Município</dt><dd>${esc(c.municipio || '—')}</dd></div><div><dt>Último contato</dt><dd>${dataBr(c.ultimoContato)}</dd></div><div><dt>Tentativas sem retorno</dt><dd>${c.tentativas}</dd></div><div><dt>Quarentena</dt><dd>${emQuarentena(c) ? 'até ' + dataBr(c.quarentenaAte) : 'não'}</dd></div></dl>
+    <div class="linha">${btn('copiarDados', c.id, 'Copiar dados')}${btn('copiarCpf', c.id, 'Copiar CPF')}${btn('portal', c.id, 'Portal')}</div></section>`;
+}
+const htmlNovoCliente = () => cabecalho('Novo cliente') + `<form class="secao" id="formCliente" novalidate><label class="campo">Nome<input id="nNome" autocomplete="off" required></label><div class="campos"><label class="campo">CPF<input id="nCpf" inputmode="numeric" autocomplete="off"></label><label class="campo">Matrícula<input id="nMat" autocomplete="off"></label></div><label class="campo">Convênio<select id="nConv">${opcoes([['', 'Sem convênio'], ...S.d.convenios.map((v) => [v.nome, v.nome])])}</select></label><div class="campos"><label class="campo">Origem<select id="nOrigem">${opcoes([['', 'Não informada'], ...ORIGENS.map((x) => [x, x])])}</select></label><label class="campo">Chip<select id="nChip">${opcoes([['', 'Sem chip'], ['Chip 1', 'Chip 1'], ['Chip 2', 'Chip 2']], S.chip)}</select></label></div><div class="campos">${[1, 2, 3].map((i) => `<label class="campo">Telefone ${i}<input id="nTel${i}" inputmode="tel" autocomplete="off"></label>`).join('')}</div><p class="peq" id="erroForm" role="alert"></p><button type="submit" class="btn principal" data-a="salvarCliente">Salvar cliente</button></form>`;
+const htmlConvenio = (v) => cabecalho(v ? 'Editar convênio' : 'Novo convênio') + `<form class="secao" id="formConvenio"><label class="campo">Nome, como aparece na lista<input id="kNome" data-i="convenioNome" autocomplete="off" value="${esc(v?.nome)}" ${v ? 'readonly' : ''}></label><div class="campos"><label class="campo">Município (vem do nome)<input id="kMun" readonly value="${esc(v?.municipio)}"></label><label class="campo">Palavra-chave<input id="kChave" data-i="convenioChave" autocomplete="off" value="${esc(v?.chave)}"></label></div><p class="nota" id="kAviso" role="status" hidden></p><label class="campo">Link de acesso<input id="kLink" type="url" autocomplete="off" value="${esc(v?.link)}" placeholder="https://"></label><label class="campo">Status<select id="kStatus">${opcoes(STATUS_CONV.map((x) => [x, titulo(x)]), v?.status)}</select></label><label class="campo">Regras<textarea id="kRegras" rows="4">${esc(v?.regras)}</textarea></label><p class="peq" id="erroForm" role="alert"></p><button type="submit" class="btn principal" data-a="salvarConvenio" data-id="${esc(v?.id)}">Salvar convênio</button></form>`;
+// Nomes que existem em mais de um estado (02_DECISOES.md).
+const NOMES_AMBIGUOS = ['BOM JARDIM', 'SANTA RITA', 'PLANALTINA', 'PAULISTA', 'CEARA'];
+function avisoChave(chave, id) {
+  const k = palavraChave(chave); if (!k) return '';
+  const contem = (a, b) => ` ${a} `.includes(` ${b} `), choque = S.d.convenios.find((v) => v.id !== id && v.chave && (contem(k, v.chave) || contem(v.chave, k)));
+  if (choque) return `Esta palavra-chave se confunde com a de ${choque.nome}. Use uma mais específica, por exemplo com o estado.`;
+  return NOMES_AMBIGUOS.includes(k) && !/ [A-Z]{2}$/.test(chave.trim().toUpperCase()) ? `Existe mais de um lugar chamado ${titulo(k)}. Acrescente o estado na palavra-chave, por exemplo ${k} PE.` : '';
+}
+const mostrarAvisoChave = () => { const t = avisoChave($('#kChave').value, $('[data-a=salvarConvenio]').dataset.id); $('#kAviso').hidden = !t; $('#kAviso').textContent = t; };
+const linkSeguro = (s) => { try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : ''; } catch { return ''; } };
+
+/* ===== Ações ===== */
+function contato(c, resultado, status) { // comum aos resultados: marca o dia, o telefone e agenda o próximo retorno
+  registrarDia(c);
+  const dias = MODELOS[modeloDe(c)].dias; c.ultimoContato = c.feitoEm = hoje(); c.proximoRetorno = somaDias(hoje(), dias);
+  if (resultado) c.resultado = resultado; if (status) c.telefones[c.principal].status = status;
+}
+const proximoTelefone = (c) => { const i = c.telefones.findIndex(telUtil); c.principal = Math.max(0, i); return i >= 0; };
+const id = (f) => (b, ev) => f(cliente(b.dataset.id), b, ev);
+Object.assign(acoes, {
+  aba: (b) => { S.lim = 24; irPara(b.dataset.v); },
+  abrir: (b) => abrirFicha(b.dataset.id, b.closest('[data-cartao]')),
+  agendar: (b) => { abrirFicha(b.dataset.id, b.closest('[data-cartao]')); $('#fRetorno').scrollIntoView({ block: 'center' }); $('#fRetorno').focus(); },
+  fecharFicha: () => $('#ficha').close(),
+  mais() { S.lim += 24; desenhar(); },
+  foco() { S.foco = { ids: filtrarDia(listaDoDia()).map((c) => c.id), i: 0 }; desenhar(); scrollTo(0, 0); },
+  pularFoco() { S.foco.i = posicaoFoco() + 1; desenhar(); },
+  sairFoco() { S.foco = null; desenhar(); },
+  visao(b) { S.f.visao = b.dataset.v; desenhar(); },
+  limparFiltros() { Object.assign(S.f, { diaLista: '', diaMun: '', diaSit: '', baseMun: '', baseConv: '', baseEtapa: '', busca: '', convBusca: '', convMun: '', convStatus: '' }); $('#buscaTopo').value = ''; S.chip = ''; $('#chipTopo').value = ''; desenhar(); contadores(); },
+  verAtrasados() { Object.assign(S.f, { diaLista: '', diaMun: '', diaSit: 'atrasado' }); irPara('dia'); },
+  verSemTelefone() { Object.assign(S.f, { baseMun: '', baseConv: '', busca: '', baseEtapa: '#semtel' }); $('#buscaTopo').value = ''; irPara('base'); },
+  zap: id((c) => whatsapp(c, textoDoDia(c))),
+  zapFicha: id((c) => whatsapp(c, $('#fTexto').value)),
+  copiarMsg: () => copiar($('#fTexto').value, 'Mensagem copiada'),
+  copiarCpf: id((c) => c.cpf ? copiar(c.cpf, 'CPF copiado') : avisar('Este cliente não tem CPF cadastrado.', { erro: true })),
+  copiarDados: id((c) => copiar(`Nome: ${c.nome}\nCPF: ${cpfCheio(c.cpf) || 'não informado'}\nMatrícula: ${c.matricula}\nConvênio: ${c.convenio}\nTelefone: ${telBr(telAtual(c)?.numero || '')}`, 'Dados copiados')),
+  portal: id(portal),
+  concluir: id((c) => comDesfazer(`${c.nome}: concluído.`, () => { if (fiel(c)) c.pediuEm = hoje(); contato(c); })),
+  respondeu: id((c) => comDesfazer(`${c.nome}: respondeu.`, () => { contato(c, 'Respondeu', 'respondeu'); c.tentativas = 0; c.quarentenaAte = ''; })),
+  semRetorno: id((c) => {
+    // Quem já cumpriu a quarentena recomeça do zero; a planilha só aceita até o máximo.
+    const n = c.quarentenaAte && !emQuarentena(c) ? 1 : Math.min(c.tentativas + 1, TENTATIVAS_MAX), vai = n >= TENTATIVAS_MAX;
+    comDesfazer(vai ? `${c.nome}: ${TENTATIVAS_MAX} tentativas sem retorno. Quarentena de ${QUARENTENA_DIAS} dias.` : `${c.nome}: sem retorno.`, () => {
+      contato(c, 'Sem retorno', 'sem-retorno'); c.tentativas = n; c.quarentenaAte = ''; if (vai) c.quarentenaAte = c.proximoRetorno = somaDias(hoje(), QUARENTENA_DIAS);
+    });
+  }),
+  naoEh: id((c) => {
+    const outro = c.telefones.some((t, i) => i !== c.principal && telUtil(t));
+    comDesfazer(outro ? 'Número descartado. Passei para o próximo.' : 'Número descartado. Não há outro telefone: o cliente saiu da fila.', () => { c.telefones[c.principal].status = 'descartado'; if (!outro) registrarDia(c); c.resultado = 'Não é essa pessoa'; proximoTelefone(c); });
+  }),
+  tirarTel: id(async (c, b) => {
+    const t = c.telefones[b.dataset.n];
+    if (!await confirmar({ titulo: 'Remover este número?', texto: `${telBr(t.numero)} sai da ficha${dados.demo ? '' : ' e fica registrado na guia DESCARTADOS'}.`, botao: 'Remover número' })) return;
+    const atual = c.telefones[c.principal]; c.telefones = c.telefones.filter((x) => x !== t);
+    c.principal = Math.max(0, c.telefones.indexOf(atual)); if (!telAtual(c)) proximoTelefone(c);
+    gravar(); atualizar(); avisar('Telefone removido.');
+  }),
+  addTel: id((c) => {
+    const t = normTel($('#novoTel').value);
+    if (!/^[1-9]\d{9,10}$/.test(t)) return avisar('Telefone inválido. Digite o DDD e o número.', { erro: true });
+    if (c.telefones.some((x) => x.numero === t)) return avisar('Este número já está na ficha.', { erro: true });
+    marcarColunas(c.telefones).push({ numero: t, status: 'nao-testado' }); marcarColunas(c.telefones); if (!telAtual(c)) proximoTelefone(c);
+    gravar(); atualizar(); avisar('Telefone adicionado.');
+  }),
+  quarentena: id(async (c) => {
+    if (!await confirmar({ titulo: 'Pôr em quarentena?', texto: `${c.nome} sai da fila por ${QUARENTENA_DIAS} dias.`, botao: 'Pôr em quarentena' })) return;
+    c.quarentenaAte = c.proximoRetorno = somaDias(hoje(), QUARENTENA_DIAS); gravar(); $('#ficha').close(); atualizar(); avisar('Cliente em quarentena.');
+  }),
+  sairQuarentena: id((c) => { c.quarentenaAte = ''; c.tentativas = 0; c.proximoRetorno = hoje(); c.feitoEm = ''; gravar(); atualizar(); avisar('Cliente de volta à fila de hoje.'); }),
+  salvarSim: id((c) => {
+    const s = { parcela: numero($('#sParcela').value), prazo: Math.round(numero($('#sPrazo').value)), taxa: numero($('#sTaxa').value) };
+    if (s.parcela <= 0 || s.prazo <= 0 || s.taxa < 0) return avisar('Confira a parcela, o prazo e a taxa.', { erro: true });
+    c.simulacao = s; c.margem = s.parcela; c.margemEm = hoje(); c.valor = Math.round(valorPresente(s.parcela, s.taxa, s.prazo)); gravar(); atualizar(); avisar('Simulação salva.');
+  }),
+  fechar: id((c) => {
+    const valor = numero($('#vValor').value), produto = $('#vProduto').value;
+    if (valor <= 0) { $('#vValor').focus(); return avisar('Digite o valor da venda.', { erro: true }); }
+    comDesfazer(`Venda de ${brl(valor)} registrada.`, () => { registrarDia(c); S.d.vendas.push({ id: 's' + Date.now(), clienteId: c.id, cliente: c.nome, convenio: c.convenio, data: hoje(), valor, produto }); c.etapa = 'Cliente fidelizado'; c.quarentenaAte = ''; c.tentativas = 0; contato(c, 'Venda fechada'); });
+  }),
+  posVenda: id((c) => whatsapp(c, textoPara(c, 'FIDELIZADOS', 0))),
+  pedirIndicacao: id((c) => { registrarDia(c); c.pediuEm = hoje(); gravar(); atualizar(); whatsapp(c, textoPara(c, 'FIDELIZADOS', 1)); }),
+  indicou: id((c) => comDesfazer('Indicação registrada.', () => { c.indicacoes++; })),
+  modelo(b) { S.f.modelo = b.dataset.v; desenhar(); },
+  variavel(b) { const t = $('#txt' + b.dataset.n); t.setRangeText(`{${b.dataset.v}}`, t.selectionStart, t.selectionEnd, 'end'); t.focus(); digitacoes.previa(t); },
+  salvarMensagens() {
+    const t = $$('[data-i=previa]').map((x) => x.value.trim()); if (t.some((x) => !x)) return avisar('A mensagem não pode ficar vazia.', { erro: true });
+    S.d.config.mensagens[S.f.modelo || 'NOVO'] = t; gravar(); avisar('Mensagens salvas neste navegador.');
+  },
+  tirarFoto() { pref.foto = ''; salvarPref(); desenhar(); },
+  salvarCampanhas() {
+    const campanha = { taxa: numero($('#cfgTaxa').value) || '', inicio: $('#cfgIni').value, fim: $('#cfgFim').value }, cheios = Object.values(campanha).filter(Boolean).length;
+    if (cheios && cheios < 3) return avisar('Preencha a taxa, o início e o fim da campanha, ou apague os três.', { erro: true });
+    if (campanha.inicio > campanha.fim) return avisar('O fim da campanha não pode vir antes do início.', { erro: true });
+    S.d.config.campanha = campanha; gravar(); desenhar(); avisar('Campanhas salvas.');
+  },
+  salvarMeta() {
+    const mes = $('#cfgMes').value, valor = numero($('#cfgMeta').value); if (!mes || valor <= 0) return avisar('Escolha o mês e digite uma meta maior que zero.', { erro: true });
+    S.d.config.metas[mes] = valor; gravar(); avisar(`Meta de ${nomeMes(mes)} salva.`);
+  },
+  async sincronizar() { await carregar(true); },
+  verAvisos: () => abrirPainel(htmlAvisos()),
+  limparErros() { S.erros = []; mostrarPendentes(); $('#ficha').close(); },
+  relatarItem(b) { const x = S[b.dataset.v][b.dataset.n]; abrirRelato(x.relato || relatoFalha(x)); },
+  async resolverFalha(b) {
+    const alvo = b.dataset.id, como = b.dataset.v; // pelo ID: a lista pode mudar por trás com o painel aberto
+    if (como === 'descartar' && !await confirmar({ titulo: 'Descartar esta mudança?', texto: 'Ela não entra na planilha e sai desta lista.', botao: 'Descartar mudança' })) return;
+    b.disabled = true;
+    try { await pedir('resolver', { ids: [alvo], como }); } catch (e) { return avisar(MOTIVOS[e?.motivo] || MOTIVOS.rede, { falha: true }); } finally { b.disabled = false; }
+    S.falhas = S.falhas.filter((x) => x.id !== alvo); mostrarPendentes(); $('#ficha').close(); await carregar(true);
+  },
+  async apagarTudo() {
+    const n = fila.ler().length; // mesmo na demonstração: pode haver envio pendente da planilha
+    if (!await confirmar({ titulo: 'Apagar dados deste computador?', texto: (n ? `Atenção: ${plural(n, 'mudança ainda não foi enviada', 'mudanças ainda não foram enviadas')} para a planilha e vai se perder. ` : '') + 'Saem deste navegador os clientes, seu nome, foto, tema, link e chave. A planilha não muda.', botao: n ? 'Apagar mesmo assim' : 'Apagar tudo' })) return;
+    clearTimeout(relogioEnvio);
+    try { ['imp_dados', 'imp_planilha', 'imp_fila', 'imp_pref'].forEach((k) => localStorage.removeItem(k)); } catch { return avisar('O navegador não deixou apagar.', { erro: true }); }
+    location.reload();
+  },
+  novoCliente: () => S.d ? abrirPainel(htmlNovoCliente()) : avisar('Espere os dados carregarem.', { erro: true }),
+  salvarCliente() {
+    const v = (x) => $('#n' + x).value.trim(), erro = (t, x) => { $('#erroForm').textContent = t; $('#n' + x).focus(); }, cpf = v('Cpf').replace(/\D/g, ''), tels = [1, 2, 3].map((i) => normTel(v('Tel' + i)));
+    if (!v('Nome')) return erro('Digite o nome.', 'Nome');
+    if (cpf && cpf.length !== 11) return erro('O CPF precisa ter 11 números.', 'Cpf');
+    const ruim = tels.findIndex((t) => t && !/^[1-9]\d{9,10}$/.test(t)); if (ruim >= 0) return erro('Telefone inválido. Digite o DDD e o número.', 'Tel' + (ruim + 1));
+    if (!cpf && !v('Mat') && !tels.some(Boolean)) return erro('Preencha pelo menos um: CPF, matrícula ou telefone.', 'Cpf');
+    const nome = semAcento(v('Nome')), conv = $('#nConv').value, igual = S.d.clientes.find((c) => cpf && c.cpf ? c.cpf === cpf : v('Mat') && c.matricula ? c.matricula === v('Mat') && c.convenio === conv : semAcento(c.nome) === nome && c.convenio === conv);
+    if (igual) return erro(`Já existe na base: ${igual.nome}.`, 'Nome');
+    const c = { id: 'n' + Date.now(), nome: v('Nome'), cpf, matricula: v('Mat'), convenio: conv, municipio: S.d.convenios.find((x) => x.nome === conv)?.municipio || municipioDe(conv), origem: $('#nOrigem').value, etapa: conv ? 'Novo' : 'Sem convênio', chip: $('#nChip').value, telefones: marcarColunas([...new Set(tels.filter(Boolean))].map((numero) => ({ numero, status: 'nao-testado' }))), principal: 0, proximoRetorno: hoje(), ultimoContato: '', tentativas: 0, quarentenaAte: '', margem: 0, margemCartao: 0, valor: 0, margemEm: '', anotacao: '', feitoEm: '', indicacoes: 0, pediuEm: '' };
+    S.d.clientes.unshift(c); gravar(); $('#ficha').close(); atualizar(); avisar('Cliente cadastrado.' + (repetidos(c).length ? ' Atenção: o telefone já está em outro cliente.' : ''));
+  },
+  novoConvenio: () => abrirPainel(htmlConvenio()),
+  editarConvenio: (b) => { abrirPainel(htmlConvenio(S.d.convenios.find((v) => v.id === b.dataset.id))); mostrarAvisoChave(); },
+  salvarConvenio(b) {
+    const erro = (t, x) => { $('#erroForm').textContent = t; $(x).focus(); }, nome = $('#kNome').value.trim(), chave = $('#kChave').value.trim().toUpperCase(), linkB = $('#kLink').value.trim(), link = linkSeguro(linkB);
+    if (!nome) return erro('Digite o nome do convênio.', '#kNome'); if (!chave) return erro('A palavra-chave não pode ficar vazia.', '#kChave');
+    if (linkB && !link) return erro('O link precisa começar com https://', '#kLink');
+    if (S.d.convenios.some((v) => v.id !== b.dataset.id && (semAcento(v.nome) === semAcento(nome) || v.chave === chave))) return erro('Já existe um convênio com este nome ou esta palavra-chave.', '#kChave');
+    const v = { nome, municipio: $('#kMun').value.trim(), chave, link, status: $('#kStatus').value, regras: $('#kRegras').value.trim() }, velho = S.d.convenios.find((x) => x.id === b.dataset.id);
+    if (velho) { Object.assign(velho, v); S.d.clientes.forEach((c) => { if (c.convenio === nome) c.municipio = v.municipio; }); } else S.d.convenios.push({ id: 'v' + Date.now(), ...v });
+    gravar(); $('#ficha').close(); atualizar(); avisar('Convênio salvo.');
+  },
+  async excluirConvenio(b) {
+    const v = S.d.convenios.find((x) => x.id === b.dataset.id), n = S.d.clientes.filter((c) => c.convenio === v.nome).length;
+    if (!await confirmar({ titulo: 'Excluir convênio?', texto: `${v.nome} será excluído.${n ? ` ${plural(n, 'cliente usa', 'clientes usam')} este convênio e continuam na base, sem portal.` : ''}`, botao: 'Excluir' })) return;
+    S.d.convenios = S.d.convenios.filter((x) => x !== v); gravar(); atualizar(); avisar('Convênio excluído.');
+  },
+  copiarLink: (b) => copiar(S.d.convenios.find((v) => v.id === b.dataset.id).link, 'Link copiado'),
+  abrirLink: (b) => open(S.d.convenios.find((v) => v.id === b.dataset.id).link, '_blank', 'noopener,noreferrer'),
+});
+Object.assign(mudancas, {
+  filtro(el) { S.f[el.dataset.k] = el.value; S.lim = 24; desenhar(); },
+  chipTopo(el) { S.chip = el.value; S.lim = 24; desenhar(); contadores(); },
+  principal(el) { const c = cliente(el.dataset.id); c.principal = +el.value; gravar(); atualizar(); },
+  chip(el) { const c = cliente(el.dataset.id); c.chip = el.value; gravar(); atualizar(); },
+  async statusTel(el) {
+    const c = cliente(el.dataset.id), t = c.telefones[el.dataset.n], novo = el.value;
+    if (novo === 'descartado' && !await confirmar({ titulo: 'Descartar este número?', texto: `${telBr(t.numero)} fica marcado como de outra pessoa e não será mais usado.`, botao: 'Descartar número' })) return desenharFicha();
+    t.status = novo; if (!telAtual(c)) proximoTelefone(c); gravar(); atualizar(); avisar('Status do telefone salvo.');
+  },
+  modeloFicha(el) { S.modeloFicha = el.value; $('#fTexto').value = textoPara(cliente(S.ficha), ...el.value.split('|')); },
+  retorno(el) { const c = cliente(el.dataset.id); c.proximoRetorno = el.value; if (el.value <= hoje()) c.feitoEm = ''; gravar(); atualizar(); avisar(el.value ? `Retorno marcado para ${dataBr(el.value)}.` : 'Retorno retirado.'); },
+  etapa(el) { const c = cliente(el.dataset.id); c.etapa = el.value; gravar(); atualizar(); avisar('Etapa salva.'); },
+  // Não redesenha: o clique que tirou o foco do campo ainda precisa encontrar o botão no lugar.
+  nota(el) { const c = cliente(el.dataset.id); c.anotacao = el.value.trim(); gravar(); avisar('Anotação salva.'); },
+  nome(el) { pref.nome = el.value.trim(); salvarPref(); $('#foto').innerHTML = fotoHtml(); avisar('Nome salvo.'); },
+  async foto(el) { if (await lerFoto(el.files[0])) desenhar(); },
+  mesMeta(el) { if (el.value) $('#cfgMeta').value = metaDe(el.value); },
+});
+const trocaPerigosa = (l) => pref.link && l !== pref.link && fila.ler().length ? 'Há envios pendentes para a planilha atual. Sincronize antes de trocar o link.' : '';
+const linkPlanilha = (l) => { try { const u = new URL(l); return u.origin === 'https://script.google.com' && /^\/macros\/.+\/exec$/.test(u.pathname); } catch { return false; } };
+async function lerFoto(arq) {
+  if (!arq) return false;
+  try {
+    const img = await createImageBitmap(arq), l = Math.min(img.width, img.height), cv = Object.assign(document.createElement('canvas'), { width: 160, height: 160 });
+    cv.getContext('2d').drawImage(img, (img.width - l) / 2, (img.height - l) / 2, l, l, 0, 0, 160, 160);
+    pref.foto = cv.toDataURL('image/jpeg', .85); if (!salvarPref()) throw 0; return true;
+  } catch { avisar('Não consegui usar essa foto. Tente uma imagem JPG ou PNG.', { erro: true }); return false; }
+}
+Object.assign(digitacoes, {
+  buscaTopo(el) { S.f.busca = el.value; S.lim = 24; if (S.aba !== 'base') { Object.assign(S.f, { baseMun: '', baseConv: '', baseEtapa: '' }); irPara('base'); } else desenhar(); },
+  convBusca(el) { S.f.convBusca = el.value; const p = el.selectionStart; desenhar(); $('#convBusca').focus(); $('#convBusca').setSelectionRange(p, p); },
+  simComissao() { $('#simRes').textContent = brl(numero($('#simVol').value) * numero($('#simPct').value) / 100, 2); },
+  simular() { $('#sValor').textContent = brl(valorPresente(numero($('#sParcela').value), numero($('#sTaxa').value), numero($('#sPrazo').value))); },
+  previa(el) { $('#prev' + el.dataset.n).textContent = preencher(el.value, S.d.clientes[0] || { nome: 'Cliente', convenio: 'seu convênio' }); },
+  convenioNome(el) { $('#kMun').value = municipioDe(el.value); $('#kChave').value = palavraChave(el.value); mostrarAvisoChave(); },
+  convenioChave: mostrarAvisoChave,
+});
+document.addEventListener('submit', (ev) => { if (ev.target.method === 'dialog') return; ev.preventDefault(); if (ev.target.id === 'formConexao') conectar(); });
+function montarTopo() {
+  $('#topoExtra').innerHTML = `<button type="button" class="selo" id="pendentes" data-a="sincronizar" title="Enviar agora" hidden></button><button type="button" class="selo alerta" id="verAvisos" data-a="verAvisos" title="Ver avisos" hidden></button><label><span class="so-leitor">Chip</span><select id="chipTopo" data-m="chipTopo">${opcoes([['', 'Todos os chips'], ['Chip 1', 'Chip 1'], ['Chip 2', 'Chip 2']], S.chip)}</select></label><button type="button" class="btn" data-a="novoCliente">${ico('mais')}Novo cliente</button>`;
+}
+async function carregar(forcar = false) {
+  const b = $('#btnSinc'); if (b) b.disabled = true;
+  if (forcar && !dados.demo) { avisoDesfazer?.remove(); avisoDesfazer = null; fila.por([]); }
+  if (!forcar && !S.d && (S.d = dados.ultimos())) { // mostra os últimos dados; com planilha, atualiza por trás
+    sombra = JSON.stringify(S.d); S.estado = 'ok'; atualizar(); if (!dados.demo) atualizarPorTras(); return;
+  }
+  if (!S.d) { S.estado = 'carregando'; desenhar(); }
+  try { const leu = await sincronizar(); S.estado = 'ok'; atualizar(); if (forcar) avisar(leu ? 'Dados atualizados.' : 'Suas mudanças foram guardadas. Sincronize de novo em alguns segundos.'); }
+  catch (e) { S.motivo = e?.motivo; if (b) b.disabled = false; if (!S.d) { S.estado = 'erro'; return desenhar(); } avisar(MOTIVOS[S.motivo] || MOTIVOS.rede, { falha: true }); }
+}
+async function atualizarPorTras() {
+  if (dados.demo) return;
+  // Com a ficha aberta ou alguém digitando, trocar a tela apagaria o que está escrito.
+  if ($('dialog[open]') || document.activeElement?.matches('#tela input,#tela textarea')) return setTimeout(atualizarPorTras, 10000);
+  try { if (await sincronizar()) { S.falhouLeitura = false; if (!$('dialog[open]') && !document.activeElement?.matches('#tela input,#tela textarea')) atualizar(); } else setTimeout(atualizarPorTras, 10000); }
+  catch (e) {
+    if (!S.falhouLeitura) avisar('Mostrando os últimos dados guardados. Vou tentar de novo sozinho. ' + (MOTIVOS[e?.motivo] || MOTIVOS.rede), { falha: true });
+    S.falhouLeitura = true; setTimeout(atualizarPorTras, 60000);
+  }
+}
+
+/* ===== Erros e sugestões, pelo WhatsApp do Jonas ===== */
+const VERSAO = '28/12/2026 a', WHATS_JONAS = '', LIMITE_RELATO = 800; // o número fica visível no código do site
+function abrirRelato(texto = '') {
+  const d = $('#relato'), t = texto.slice(0, LIMITE_RELATO);
+  d.innerHTML = `<form class="pilha" id="formRelato" novalidate><div><h2 id="relatoTitulo">Achou um erro ou tem uma ideia?</h2><p class="peq fraco">Conte aqui. A mensagem vai para o WhatsApp do Jonas, que lê, confere e corrige.</p></div>
+    <div class="linha" role="radiogroup" aria-label="Tipo de mensagem" style="gap:18px">${['Erro', 'Sugestão'].map((x, i) => `<label class="opcao"><input type="radio" name="tipoRelato" value="${x}" ${i ? '' : 'checked'}>${x}</label>`).join('')}</div>
+    <label class="campo">Mensagem<textarea id="relatoTexto" data-i="relato" rows="3" maxlength="${LIMITE_RELATO}" placeholder="O que aconteceu? Se for erro, diga o que você estava fazendo e o que esperava ver." autofocus>${esc(t)}</textarea></label>
+    <div class="linha entre peq fraco"><span>Não escreva CPF, telefone nem nome de cliente.</span><span class="num" id="relatoConta">${t.length}/${LIMITE_RELATO}</span></div><p class="peq" id="erroRelato" role="alert"></p>
+    <div class="linha"><button type="submit" class="btn principal" data-a="enviarRelato">Enviar pelo WhatsApp</button><button type="button" class="btn" data-a="copiarRelato">Copiar mensagem</button><button type="button" class="btn" data-a="fecharRelato">Fechar</button></div></form>`;
+  if (!d.open) d.showModal();
+}
+$('#relato').addEventListener('close', () => noTopo().append($('#avisos')));
+// Devolve a mensagem pronta, ou vazio se houver algo que não pode sair. Só entra o que está listado aqui: nada da planilha.
+function mensagemRelato() {
+  const t = $('#relatoTexto').value.trim(), limpo = semAcento(t), erro = (x) => { $('#erroRelato').textContent = x; $('#relatoTexto').focus(); return ''; };
+  if (!t) return erro('Escreva o que aconteceu.');
+  if (/\d(?:[\s().+-]*\d){9,}/.test(t) || /(?<!\d)(?:9\d{4}[-\s.]?\d{4}|\d{4}-\d{4})(?!\d)/.test(t)) return erro('Tire o CPF/telefone antes de enviar.');
+  if (/script\.google/i.test(t) || (pref.chave && t.includes(pref.chave))) return erro('Tire o link e a chave antes de enviar.');
+  if (S.d?.clientes.some((c) => c.nome.trim().includes(' ') && limpo.includes(semAcento(c.nome.trim())))) return erro('Tire o nome do cliente antes de enviar.');
+  const guia = $('#entrada').hidden ? ABAS.find((a) => a[0] === S.aba)[1] : 'Conectar à planilha', nav = navigator.userAgent.match(/^[^)]*\)?/)[0];
+  return `[Consignado na Nuvem] ${$('[name=tipoRelato]:checked').value}\n\n${t}\n\nGuia: ${guia} · Tela: ${innerWidth}x${innerHeight} · Tema: ${TEMAS[pref.tema]} · Zoom: ${+devicePixelRatio.toFixed(2)} · Navegador: ${nav} · Versão: ${VERSAO}`;
+}
+digitacoes.relato = (el) => { $('#relatoConta').textContent = `${el.value.length}/${LIMITE_RELATO}`; };
+Object.assign(acoes, {
+  relatar: () => abrirRelato(),
+  fecharRelato: () => $('#relato').close(),
+  enviarRelato() { const m = mensagemRelato(); if (!m) return; if (COPIA) return avisar('Cópia de comparação: nada é enviado.'); open(`https://wa.me/${WHATS_JONAS}?text=${encodeURIComponent(m)}`, '_blank', 'noopener,noreferrer'); $('#relato').close(); avisar('Confira a mensagem no WhatsApp e toque em enviar.'); },
+  copiarRelato() { const m = mensagemRelato(); if (m) copiar(m, 'Mensagem copiada'); },
+});
+
+/* ===== Entrada: conectar à planilha ===== */
+const MARCA = $('.lateral .marca svg').outerHTML;
+const NOVIDADES = ['Meu dia: até 20 contatos por chip, com os mais urgentes primeiro.', 'Modo Foco: um cliente por vez.', 'Cards mais simples e botão de quarentena.', 'Convênio como está na planilha, também no filtro.', 'Base mostra a data do retorno e o atraso.', 'Corrigido: se o envio falhar ao abrir o site, ele tenta de novo sozinho.'];
+function conexao() {
+  const el = $('#entrada'), n = gerarFicticios().clientes.length;
+  el.innerHTML = `<aside><div class="marca">${MARCA}Consignado na Nuvem</div><h1>Seu dia de consignado, num só lugar.</h1><ol>${['Lê a sua planilha. Não apaga nem muda nada sozinho.', 'Mostra quem chamar hoje e quem está atrasado.', 'Link e chave ficam só neste computador.'].map((t) => `<li>${ico('certo')}<span>${t}</span></li>`).join('')}</ol><section class="novidades" aria-labelledby="novTitulo"><h2 id="novTitulo">Atualização 28/12</h2><ul>${NOVIDADES.map((t) => `<li>${t}</li>`).join('')}</ul></section></aside>
+  <main><div class="caixa"><h2 id="cxTitulo">Conectar à planilha</h2><div class="abas" role="group" aria-label="Como entrar"><button type="button" data-a="abaConexao" data-v="planilha" aria-pressed="true">Minha planilha</button><button type="button" data-a="abaConexao" data-v="demo" aria-pressed="false">Demonstração</button></div>
+    <form class="pilha" id="formConexao" novalidate><label class="campo">Link de leitura<input id="cxLink" inputmode="url" value="${esc(pref.link)}" placeholder="https://script.google.com/…/exec" autocomplete="off" spellcheck="false"></label>
+      <div class="campo"><label for="cxChave">Chave</label><div class="com-botao"><input id="cxChave" type="password" value="${esc(pref.chave)}" autocomplete="off"><button type="button" class="btn" data-a="mostrarChave" aria-label="Mostrar chave">Mostrar</button></div></div>
+      <p class="peq" id="erroConexao" role="alert"></p><button type="submit" class="btn principal" id="cxAbrir">Conectar e abrir</button></form>
+    <div class="pilha" id="cxDemo" hidden><p>Abre o site com ${n} clientes fictícios. Serve para conhecer e treinar, sem tocar na sua planilha.</p><button type="button" class="btn principal" data-a="abrirDemo">Abrir demonstração</button></div>
+    ${S.d ? '<button type="button" class="btn" data-a="voltarSistema">Voltar sem trocar</button>' : ''}</div>
+    <button type="button" class="link" data-a="relatar">Achou um erro ou tem uma ideia? Enviar pelo WhatsApp</button></main>`;
+  $('#app').hidden = true; el.hidden = false; document.title = 'Conectar · Consignado na Nuvem'; scrollTo(0, 0); $('#cxLink').focus();
+}
+async function conectar() {
+  const erro = (t, x) => { $('#erroConexao').textContent = t; $(x).focus(); }, link = $('#cxLink').value.trim(), chave = $('#cxChave').value.trim(), b = $('#cxAbrir');
+  if (b.disabled) return;
+  if (COPIA) return erro('Esta é a cópia de comparação: ela não conecta em planilha. Use a Demonstração.', '#cxLink');
+  if (!link) return erro('Cole o link de leitura.', '#cxLink');
+  if (!linkPlanilha(link)) return erro('Este não parece o link de leitura. Ele começa com https://script.google.com e termina em /exec.', '#cxLink');
+  if (!chave) return erro('Digite a chave.', '#cxChave');
+  const perigo = trocaPerigosa(link); if (perigo) return erro(perigo, '#cxLink');
+  if (pref.link && (link !== pref.link || chave !== pref.chave)) {
+    const outroLink = link !== pref.link;
+    if (!await confirmar(outroLink ? { titulo: 'Trocar o link?', texto: 'Você vai perder os modelos de mensagem que editou, as indicações e as simulações, guardados só neste navegador. A planilha não muda.', botao: 'Trocar o link' }
+      : { titulo: 'Trocar a chave?', texto: 'Só a chave muda. Nada se perde: modelos de mensagem, indicações e simulações guardados neste navegador continuam.', botao: 'Trocar a chave' })) return;
+  }
+  // Se a leitura falhar, tudo volta a ser como era: ligação, dados na tela e dados guardados.
+  const antes = { link: pref.link, chave: pref.chave }, era = { d: S.d, demo: S.demo }, eraSombra = sombra, guardado = guarda.ler('imp_planilha');
+  if (link !== pref.link) try { localStorage.removeItem('imp_planilha'); } catch {}
+  Object.assign(pref, { link, chave }); S.d = null; S.demo = false; b.disabled = true; b.textContent = 'Lendo a planilha…'; $('#entrada').inert = true;
+  try { if (!await sincronizar()) throw { motivo: 'rede' }; }
+  catch (e) {
+    Object.assign(pref, antes); Object.assign(S, era); sombra = eraSombra; if (guardado) guarda.gravar('imp_planilha', guardado);
+    $('#entrada').inert = false; b.disabled = false; b.textContent = 'Conectar e abrir';
+    return erro('Não consegui ler. Confira o link e a chave.' + (['chave', 'rede', undefined].includes(e?.motivo) ? '' : ' ' + (MOTIVOS[e.motivo] || '')), '#cxLink');
+  }
+  $('#entrada').inert = false; S.estado = 'ok'; S.aba = 'visao'; const salvou = salvarPref(); entrar();
+  if (!salvou) avisar('Este navegador não deixou salvar o link e a chave. Eles valem só até fechar a página.', { falha: true });
+}
+Object.assign(acoes, {
+  trocarLigacao: conexao,
+  voltarSistema: () => entrar(),
+  abaConexao(b) { $$('.abas button').forEach((x) => x.setAttribute('aria-pressed', x === b)); $('#formConexao').hidden = b.dataset.v !== 'planilha'; $('#cxDemo').hidden = b.dataset.v !== 'demo'; },
+  mostrarChave(b) { const i = $('#cxChave'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-label', b.textContent + ' chave'); },
+  abrirDemo() { Object.assign(S, { demo: true, d: null, aba: 'visao', falhas: [], erros: [] }); entrar(); },
+});
+
+/* ===== Primeira carga, erro e abertura do dia ===== */
+const htmlOssos = () => `<div class="pilha" aria-busy="true"><p class="so-leitor">Carregando</p><div class="kpis">${'<div class="osso" style="height:112px"></div>'.repeat(4)}</div><div class="grade">${'<div class="osso" style="height:210px"></div>'.repeat(6)}</div></div>`;
+const htmlErro = () => vazio('Não consegui carregar os dados', MOTIVOS[S.motivo] || MOTIVOS.rede, `<div class="linha"><button class="btn principal" data-a="sincronizar">Tentar de novo</button><button class="btn" data-a="trocarLigacao">Rever link e chave</button></div>`);
+function abrirDia() { // uma vez por dia: cards em sequência e contagem curta
+  if (pref.abriuEm === hoje()) return;
+  pref.abriuEm = hoje(); salvarPref(); if (reduzido()) return;
+  $$('#tela .card, #tela .aviso-alerta').forEach((el, i) => el.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 200, delay: i * 45, fill: 'backwards', easing: 'ease-out' }));
+  const fmt = { brl: (v) => brl(v), brl2: (v) => brl(v, 2), int: (v) => Math.round(v), pct: (v) => Math.round(v) + '%' }, t0 = performance.now();
+  const alvos = $$('#tela [data-n][data-f]').map((el) => ({ el, n: +el.dataset.n, f: fmt[el.dataset.f] }));
+  (function passo(t) { const p = Math.min(1, Math.max(0, (t - t0) / 600)), s = 1 - (1 - p) ** 3; alvos.forEach((a) => { a.el.textContent = a.f(a.n * s); }); if (p < 1) requestAnimationFrame(passo); })(t0);
+}
+async function entrar() { $('#entrada').hidden = true; $('#entrada').innerHTML = ''; $('#app').hidden = false; faixa(); mostrarPendentes(); S.d ? atualizar() : await carregar(); if (S.d) abrirDia(); }
+
+/* ===== Início ===== */
+document.documentElement.dataset.tema = pref.tema;
+montarMenu(); montarTopo();
+pref.link && pref.chave ? entrar() : conexao();
+</script>
+</body>
+</html>
